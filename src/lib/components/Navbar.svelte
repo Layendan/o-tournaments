@@ -5,8 +5,6 @@
 	import type { Session } from '@auth/sveltekit';
 
 	export let session: Session | null;
-
-	console.log(session?.profile);
 </script>
 
 <navbar class="navbar bg-base-200/80 sticky top-0 px-4 shadow-sm backdrop-blur-lg">

@@ -21,7 +21,8 @@ export const { handle, signIn, signOut } = SvelteKitAuth({
 					username: profile.username,
 					avatar_url: profile.avatar_url,
 					country_code: profile.country_code,
-					cover: profile.cover
+					cover: profile.cover,
+					is_restricted: profile.is_restricted
 				};
 			return token;
 		},
