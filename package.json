@@ -15,10 +15,13 @@
 		"test:e2e": "playwright test",
 		"test": "npm run test:e2e",
 		"db:push": "drizzle-kit push",
+		"db:generate": "drizzle-kit generate",
 		"db:migrate": "drizzle-kit migrate",
 		"db:studio": "drizzle-kit studio"
 	},
 	"devDependencies": {
+		"@auth/core": "^0.38.0",
+		"@auth/sveltekit": "^1.8.0",
 		"@eslint/compat": "^1.2.5",
 		"@eslint/js": "^9.18.0",
 		"@playwright/test": "^1.49.1",
@@ -50,6 +53,7 @@
 		"@fortawesome/free-solid-svg-icons": "^6.7.2",
 		"dotenv": "^16.4.7",
 		"drizzle-orm": "^0.40.1",
+		"osu-api-v2-js": "^1.1.2",
 		"pg": "^8.14.1",
 		"svelte-fa": "^4.0.3"
 	},

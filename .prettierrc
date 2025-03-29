@@ -5,6 +5,8 @@
 	"printWidth": 100,
 	"semi": true,
 	"arrowParens": "always",
+	"bracketSameLine": true,
+	"endOfLine": "lf",
 	"svelteStrictMode": false,
 	"plugins": ["prettier-plugin-svelte", "prettier-plugin-tailwindcss"],
 	"overrides": [
