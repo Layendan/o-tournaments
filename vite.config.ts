@@ -3,5 +3,11 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-	plugins: [tailwindcss(), sveltekit()]
+	plugins: [tailwindcss(), sveltekit()],
+	server: {
+		port: 3000,
+		host: true,
+		allowedHosts: ['.layendan.dev', 'localhost'],
+		strictPort: true
+	}
 });
