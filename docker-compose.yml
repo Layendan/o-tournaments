@@ -6,6 +6,8 @@ services:
       - ./.env.db
     volumes:
       - ./db:/mnt/external-drive/db-data/otournament
+    ports:
+      - 5432:5432
     logging:
       driver: 'json-file'
       options:
@@ -13,21 +15,10 @@ services:
         max-file: '5'
     restart: always
 
-  db-setup:
-    image: node:23.9-bookworm-slim
-    working_dir: /
-    env_file:
-      - ./.env
-    depends_on:
-      - db
-    restart: 'no'
-    entrypoint: 'corepack enable && pnpm i && npx drizzle-kit push'
-
   app:
     container_name: otournament-app
     depends_on:
       - db
-      - db-setup
     working_dir: /app
     env_file:
       - ./.env
