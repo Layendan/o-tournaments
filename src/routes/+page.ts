@@ -8,7 +8,11 @@ export const load: PageLoad = async ({ data, fetch }) => {
 
 	return {
 		session: data.session,
-		recentTournaments: recentTournaments.json(),
-		recentlyStartedTournaments: recentlyStartedTournaments.json()
+		recentTournaments: recentTournaments.ok
+			? recentTournaments.json()
+			: new Error('Failed to fetch recent tournaments'),
+		recentlyStartedTournaments: recentlyStartedTournaments.ok
+			? recentlyStartedTournaments.json()
+			: new Error('Failed to fetch recently started tournaments')
 	};
 };

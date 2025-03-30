@@ -21,7 +21,7 @@ services:
     depends_on:
       - db
     restart: 'no'
-    entrypoint: 'npx drizzle-kit push'
+    entrypoint: 'corepack enable && pnpm i && npx drizzle-kit push'
 
   app:
     container_name: otournament-app
