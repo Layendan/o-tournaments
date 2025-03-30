@@ -1,4 +1,5 @@
-import { signOut } from '../../hooks.server';
 import type { Actions } from './$types';
+
+import { signOut } from '../../hooks.server';
 
 export const actions: Actions = { default: signOut };

@@ -1,5 +1,5 @@
-import { API } from 'osu-api-v2-js';
 import { OSU_CLIENT_ID, OSU_CLIENT_SECRET } from '$env/static/private';
+import { API } from 'osu-api-v2-js';
 
 if (!OSU_CLIENT_ID) throw new Error('OSU_CLIENT_ID is not set');
 

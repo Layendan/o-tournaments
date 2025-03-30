@@ -1,15 +1,17 @@
+import type { TCountryCode } from 'countries-list';
+
 import {
+	boolean,
+	integer,
+	jsonb,
+	numeric,
+	pgEnum,
 	pgTable,
 	serial,
-	varchar,
-	integer,
-	timestamp,
-	text,
-	boolean,
 	smallint,
-	pgEnum,
-	numeric,
-	jsonb
+	text,
+	timestamp,
+	varchar
 } from 'drizzle-orm/pg-core';
 
 // Define enum types
@@ -34,6 +36,11 @@ export const bracketTypeEnum = pgEnum('bracket_type', [
 	'group stage'
 ]);
 
+type TournamentDescription = {
+	sectionTitle: string;
+	sectionDescription: string;
+	sectionImage?: string;
+};
 type PlayerScore = {
 	playerId: number;
 	score: number;
@@ -47,16 +54,25 @@ type PlayerMods = {
 export const tournaments = pgTable('tournaments', {
 	id: serial('id').primaryKey(),
 	name: varchar('name', { length: 100 }).notNull(),
-	date: timestamp('date').notNull(),
+	startDate: timestamp('start_date').notNull(),
+	endDate: timestamp('end_date').notNull(),
+	shortDescription: text('short_description'),
+	description: jsonb('description').$type<TournamentDescription[]>(), // JSON array of {sectionTitle, sectionDescription, sectionImage}
 	registrationDeadline: timestamp('registration_deadline').notNull(),
 	minRank: integer('min_rank'),
 	maxRank: integer('max_rank'),
+	countryRestriction: jsonb('country_restriction').$type<TCountryCode[]>(), // JSON array of country codes
 	format: tournamentFormatEnum('format').notNull(),
+	teamsSize: integer('teams_size').notNull().default(1),
+	teamsCount: integer('teams_count').default(1),
 	bracketType: bracketTypeEnum('bracket_type').notNull(),
 	prizeDescription: text('prize_description'),
+	isBadged: boolean('is_badged').default(false),
 	discordLink: varchar('discord_link', { length: 255 }),
 	sheetLink: varchar('sheet_link', { length: 255 }),
-	twitchLink: varchar('twitch_link', { length: 255 })
+	twitchLink: varchar('twitch_link', { length: 255 }),
+	createdAt: timestamp('created_at').defaultNow(),
+	updatedAt: timestamp('updated_at').defaultNow()
 });
 
 // Player Data

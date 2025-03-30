@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { SignIn, SignOut } from '@auth/sveltekit/components';
-	import Fa from 'svelte-fa';
-	import { faExternalLink } from '@fortawesome/free-solid-svg-icons';
 	import type { Session } from '@auth/sveltekit';
 
-	export let session: Session | null;
+	import { SignIn, SignOut } from '@auth/sveltekit/components';
+	import { faExternalLink } from '@fortawesome/free-solid-svg-icons';
+	import Fa from 'svelte-fa';
+
+	let { session }: { session: Session | null } = $props();
 </script>
 
 <navbar class="navbar bg-base-200/80 sticky top-0 px-4 shadow-sm backdrop-blur-lg">

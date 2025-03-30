@@ -1,6 +1,6 @@
 <script lang="ts">
+	import { faFacebook, faXTwitter, faYoutube } from '@fortawesome/free-brands-svg-icons';
 	import Fa from 'svelte-fa';
-	import { faXTwitter, faYoutube, faFacebook } from '@fortawesome/free-brands-svg-icons';
 </script>
 
 <footer
