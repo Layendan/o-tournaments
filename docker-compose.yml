@@ -5,7 +5,7 @@ services:
     env_file:
       - ./.env.db
     volumes:
-      - ./db:/var/lib/postgresql/data
+      - ./db:/mnt/external-drive/db-data/otournament
     logging:
       driver: 'json-file'
       options:
