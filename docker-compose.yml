@@ -5,7 +5,7 @@ services:
     env_file:
       - ./.env.db
     volumes:
-      - /mnt/external-drive/db-data/otournament:/var/lib/postgresql/data
+      - otournament-db-volume:/var/lib/postgresql/data
     ports:
       - 5432:5432
     logging:
@@ -46,3 +46,7 @@ services:
         max-size: '10m'
         max-file: '5'
     restart: always
+
+volumes:
+  otournament-db-volume:
+    external: true
