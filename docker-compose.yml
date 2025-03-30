@@ -48,9 +48,4 @@ services:
     restart: always
 
 volumes:
-  db-data:
-    driver: local
-    driver_opts:
-      type: none
-      device: /mnt/external-drive/db-data/otournament
-      o: bind
+  db-data: { /mnt/external-drive/db-data/otournament }
