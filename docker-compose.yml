@@ -5,7 +5,7 @@ services:
     env_file:
       - ./.env.db
     volumes:
-      - ./db:/mnt/external-drive/db-data/otournament
+      - /mnt/external-drive/db-data/otournament:./db
     ports:
       - 5432:5432
     logging:
