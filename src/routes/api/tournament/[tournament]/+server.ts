@@ -2,6 +2,7 @@ import type { RequestHandler } from './$types';
 
 import { db } from '$lib/server/db';
 import { tournaments } from '$lib/server/db/schema';
+import { json } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 
 export const GET: RequestHandler = async ({ params }) => {
@@ -26,11 +27,9 @@ export const GET: RequestHandler = async ({ params }) => {
 
 	const tournament = tournamentResults[0];
 
-	return new Response(JSON.stringify(tournament), {
+	return json(tournament, {
 		headers: {
-			'Content-Type': 'application/json',
-			'Cache-Control': 'public, max-age=1800',
-			Vary: 'Accept-Encoding'
+			'Cache-Control': 'public, max-age=1800'
 		}
 	});
 };

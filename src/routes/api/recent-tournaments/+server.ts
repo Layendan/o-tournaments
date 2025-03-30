@@ -2,6 +2,7 @@ import type { RequestHandler } from './$types';
 
 import { db } from '$lib/server/db';
 import { tournaments } from '$lib/server/db/schema';
+import { json } from '@sveltejs/kit';
 import { desc, sql } from 'drizzle-orm';
 
 export const GET: RequestHandler = async () => {
@@ -19,11 +20,9 @@ export const GET: RequestHandler = async () => {
 		.orderBy(sql`${desc(tournaments.createdAt)} nulls last`)
 		.limit(10);
 
-	return new Response(JSON.stringify(recentTournaments), {
+	return json(recentTournaments, {
 		headers: {
-			'Content-Type': 'application/json',
-			'Cache-Control': 'public, max-age=1800',
-			Vary: 'Accept-Encoding'
+			'Cache-Control': 'public, max-age=1800'
 		}
 	});
 };
