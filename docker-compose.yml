@@ -49,4 +49,3 @@ services:
 
 volumes:
   otournament-db-volume:
-    external: true
