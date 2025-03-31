@@ -1,33 +1,13 @@
 <script lang="ts">
-	import type { TCountryCode } from 'countries-list';
 	import type { PageProps } from './$types';
 
+	import EligibilityBanner from '$lib/components/tournament/EligibilityBanner.svelte';
 	import { getFlagEmoji } from '$lib/index';
-	import {
-		faCheckCircle,
-		faHeartCircleCheck,
-		faXmarkCircle
-	} from '@fortawesome/free-solid-svg-icons';
+	import { faHeartCircleCheck } from '@fortawesome/free-solid-svg-icons';
 	import { getCountryData } from 'countries-list';
 	import Fa from 'svelte-fa';
 
 	let { data }: PageProps = $props();
-
-	const rankValid = $derived(
-		(data.session?.profile?.global_rank ?? -1) >= (data.tournament.minRank ?? 0) &&
-			(data.session?.profile?.global_rank ?? -1) <= (data.tournament.maxRank ?? Infinity)
-	);
-
-	const countryValid = $derived(
-		!data.tournament.countryRestriction?.length ||
-			data.tournament.countryRestriction?.includes(
-				(data.session?.profile?.country_code ?? '') as TCountryCode
-			)
-	);
-
-	const accountValid = $derived(
-		rankValid && countryValid && !(data.session?.profile?.is_restricted ?? false)
-	);
 </script>
 
 <svelte:head>
@@ -68,7 +48,7 @@
 		</span>
 		{#if data.tournament.format === 'team-based'}
 			<span class="badge badge-soft badge-accent">
-				{data.tournament.teamsSize}v{data.tournament.teamsSize}
+				{data.tournament.teamSize}v{data.tournament.teamSize}
 			</span>
 		{/if}
 		<span class="badge badge-soft badge-success">
@@ -102,50 +82,7 @@
 
 	<p>{data.tournament.shortDescription}</p>
 
-	<div
-		role="alert"
-		class="alert {accountValid ? 'alert-success' : 'alert-error'} alert-soft shadow-lg">
-		<Fa icon={accountValid ? faCheckCircle : faXmarkCircle} class="h-6 w-6 flex-shrink-0" />
-		{#if accountValid}
-			<h3 class="font-bold">You are eligible to participate in this tournament!</h3>
-		{:else}
-			<div>
-				<h3 class="font-bold">You are not eligible to participate in this tournament.</h3>
-				{#if data.session}
-					<ul class="ml-8 list-disc text-sm">
-						{#if !rankValid}
-							<li>
-								You are not within the rank range of
-								{(data.tournament.minRank ?? 0).toLocaleString()} - {(
-									data.tournament.maxRank ?? Infinity
-								).toLocaleString()}
-								{#if data.session?.profile?.global_rank}
-									<i>(Your rank: {data.session.profile.global_rank.toLocaleString()})</i>
-								{/if}
-							</li>
-						{/if}
-						{#if !countryValid}
-							<li>
-								This tournament is restricted to the following countries:
-								{data.tournament.countryRestriction?.join(', ')}
-								{#if data.session?.profile?.country_code}
-									<i>(Your country: {data.session.profile.country_code})</i>
-								{/if}
-							</li>
-						{/if}
-						{#if data.session?.profile?.is_restricted}
-							<li>Your account is restricted</li>
-						{/if}
-					</ul>
-					<div class="text-xs">
-						<i>Sign out and sign back in to refresh your profile data</i>
-					</div>
-				{:else}
-					<i>Log in to see if you are eligible</i>
-				{/if}
-			</div>
-		{/if}
-	</div>
+	<EligibilityBanner profile={data.session?.profile} tournament={data.tournament} />
 
 	{#if data.tournament.description}
 		{#each data.tournament.description as paragraph (paragraph.sectionTitle)}

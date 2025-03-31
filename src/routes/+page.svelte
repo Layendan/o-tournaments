@@ -32,27 +32,55 @@
 {#await data.recentTournaments}
 	<p>Loading recent tournaments...</p>
 {:then tournaments}
-	<ul>
-		{#each tournaments as tournament (tournament.id)}
-			<a href="/t/{tournament.id}" class="link">{tournament.name}</a>
-		{:else}
-			<p>No tournaments found.</p>
-		{/each}
-	</ul>
+	{#await tournaments.json() then tournaments}
+		<ul>
+			{#each tournaments as tournament (tournament.id)}
+				<a href="/t/{tournament.id}" class="link">{tournament.name}</a>
+			{:else}
+				<p>No tournaments found.</p>
+			{/each}
+		</ul>
+	{:catch error}
+		<p>Error parsing tournaments: {error.message}</p>
+	{/await}
 {:catch error}
 	<p>Error loading tournaments: {error.message}</p>
 {/await}
 
 {#await data.recentlyStartedTournaments}
-	<p>Loading your tournaments...</p>
-{:then userTournaments}
-	<ul>
-		{#each userTournaments as tournament (tournament.id)}
-			<a href="/t/{tournament.id}" class="link">{tournament.name}</a>
-		{:else}
-			<p>No tournaments found.</p>
-		{/each}
-	</ul>
+	<p>Loading ongoing tournaments...</p>
+{:then tournaments}
+	{#await tournaments.json() then tournaments}
+		<ul>
+			{#each tournaments as tournament (tournament.id)}
+				<a href="/t/{tournament.id}" class="link">{tournament.name}</a>
+			{:else}
+				<p>No tournaments found.</p>
+			{/each}
+		</ul>
+	{:catch error}
+		<p>Error parsing tournaments: {error.message}</p>
+	{/await}
 {:catch error}
-	<p>Error loading your tournaments: {error.message}</p>
+	<p>Error loading tournaments: {error.message}</p>
 {/await}
+
+{#if data.session && data.userTournaments}
+	{#await data.userTournaments}
+		<p>Loading your tournaments...</p>
+	{:then userTournaments}
+		{#await userTournaments.json() then userTournaments}
+			<ul>
+				{#each userTournaments as tournament (tournament.id)}
+					<a href="/t/{tournament.id}" class="link">{tournament.name}</a>
+				{:else}
+					<p>No tournaments found.</p>
+				{/each}
+			</ul>
+		{:catch error}
+			<p>Error parsing your tournaments: {error.message}</p>
+		{/await}
+	{:catch error}
+		<p>Error loading your tournaments: {error.message}</p>
+	{/await}
+{/if}

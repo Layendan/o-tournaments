@@ -1,0 +1,59 @@
+import type { RequestHandler } from './$types';
+
+import { db } from '$lib/server/db';
+import { registrations, tournaments } from '$lib/server/db/schema';
+import { error, json } from '@sveltejs/kit';
+import { and, eq, gt, gte, lte, or } from 'drizzle-orm';
+
+export const GET: RequestHandler = async ({ locals }) => {
+	try {
+		const session = await locals.auth();
+		if (!(session?.user?.id || session?.profile?.id)) {
+			return error(401, 'Unauthorized');
+		}
+
+		const userId = Number.parseInt(session?.user?.id || session.profile!.id);
+		if (isNaN(userId)) {
+			return error(400, 'Invalid user ID');
+		}
+
+		const now = new Date();
+
+		const recentTournaments = await db
+			.select({
+				id: tournaments.id,
+				name: tournaments.name,
+				startDate: tournaments.startDate,
+				endDate: tournaments.endDate,
+				shortDescription: tournaments.shortDescription,
+				registrationDeadline: tournaments.registrationDeadline,
+				createdAt: tournaments.createdAt
+			})
+			.from(tournaments)
+			.innerJoin(
+				registrations,
+				and(
+					eq(registrations.tournamentId, tournaments.id),
+					eq(registrations.playerId, userId),
+					eq(registrations.isActive, true)
+				)
+			)
+			.where(
+				or(
+					gt(tournaments.startDate, now),
+					and(lte(tournaments.startDate, now), gte(tournaments.endDate, now))
+				)
+			) // Only include tournaments that haven't started or are ongoing
+			.orderBy(tournaments.startDate) // Order by how recently they started
+			.limit(10);
+
+		return json(recentTournaments, {
+			headers: {
+				'Cache-Control': 'public, max-age=1800'
+			}
+		});
+	} catch (err) {
+		console.error('Error fetching your tournaments:', err);
+		return error(500, 'Internal Server Error');
+	}
+};

@@ -4,12 +4,6 @@ import { SvelteKitAuth } from '@auth/sveltekit';
 import Osu from '@auth/sveltekit/providers/osu';
 import { AUTH_SECRET, OSU_CLIENT_ID, OSU_CLIENT_SECRET } from '$env/static/private';
 
-declare module '@auth/sveltekit' {
-	interface Session {
-		profile?: Profile;
-	}
-}
-
 type Profile = {
 	id: string;
 	username: string;

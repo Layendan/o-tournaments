@@ -63,7 +63,7 @@ export const tournaments = pgTable('tournaments', {
 	maxRank: integer('max_rank'),
 	countryRestriction: jsonb('country_restriction').$type<TCountryCode[]>(), // JSON array of country codes
 	format: tournamentFormatEnum('format').notNull(),
-	teamsSize: integer('teams_size').notNull().default(1),
+	teamSize: integer('team_size').notNull().default(1),
 	teamsCount: integer('teams_count').default(1),
 	bracketType: bracketTypeEnum('bracket_type').notNull(),
 	prizeDescription: text('prize_description'),
@@ -207,10 +207,15 @@ export const bansPicks = pgTable('bans_picks', {
 // Tournament registrations
 export const registrations = pgTable('registrations', {
 	id: serial('id').primaryKey(),
-	tournamentId: integer('tournament_id').references(() => tournaments.id),
-	playerId: integer('player_id').references(() => players.osuId),
-	teamId: integer('team_id').references(() => teams.id),
+	tournamentId: integer('tournament_id')
+		.references(() => tournaments.id)
+		.notNull(),
+	playerId: integer('player_id')
+		.references(() => players.osuId)
+		.notNull(),
+	teamId: integer('team_id')
+		.references(() => teams.id)
+		.notNull(),
 	registrationDate: timestamp('registration_date').defaultNow(),
-	isActive: boolean('is_active').default(true),
-	fromLowerBracket: boolean('from_lower_bracket').default(false)
+	isActive: boolean('is_active').default(true)
 });

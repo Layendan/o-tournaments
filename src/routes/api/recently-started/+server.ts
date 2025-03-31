@@ -2,29 +2,26 @@ import type { RequestHandler } from './$types';
 
 import { db } from '$lib/server/db';
 import { tournaments } from '$lib/server/db/schema';
-import { json } from '@sveltejs/kit';
-import { sql } from 'drizzle-orm';
+import { error, json } from '@sveltejs/kit';
+import { lte } from 'drizzle-orm';
 
 export const GET: RequestHandler = async () => {
-	const now = new Date();
-	const recentTournaments = await db
-		.select({
-			id: tournaments.id,
-			name: tournaments.name,
-			startDate: tournaments.startDate,
-			endDate: tournaments.endDate,
-			shortDescription: tournaments.shortDescription,
-			registrationDeadline: tournaments.registrationDeadline,
-			createdAt: tournaments.createdAt
-		})
-		.from(tournaments)
-		.where(sql`${tournaments.startDate} <= ${now}`) // Only get tournaments that have already started
-		.orderBy(sql`${now}::timestamp - ${tournaments.startDate}::timestamp`) // Order by how recently they started
-		.limit(10);
+	try {
+		const now = new Date();
+		const recentTournaments = await db
+			.select()
+			.from(tournaments)
+			.where(lte(tournaments.startDate, now)) // Only include tournaments that have started
+			.orderBy(tournaments.startDate) // Order by how recently they started
+			.limit(10);
 
-	return json(recentTournaments, {
-		headers: {
-			'Cache-Control': 'public, max-age=1800'
-		}
-	});
+		return json(recentTournaments, {
+			headers: {
+				'Cache-Control': 'public, max-age=1800'
+			}
+		});
+	} catch (err) {
+		console.error('Error fetching recently started tournaments:', err);
+		return error(500, 'Internal Server Error');
+	}
 };
