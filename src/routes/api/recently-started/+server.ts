@@ -5,15 +5,26 @@ import { tournaments } from '$lib/server/db/schema';
 import { error, json } from '@sveltejs/kit';
 import { lte } from 'drizzle-orm';
 
-export const GET: RequestHandler = async () => {
+export const GET: RequestHandler = async ({ url }) => {
 	try {
+		const limit = parseInt(url.searchParams.get('perPage') ?? '10');
+		if (isNaN(limit) || limit <= 0) {
+			return error(400, 'Invalid limit parameter');
+		}
+
+		const page = parseInt(url.searchParams.get('page') ?? '1');
+		if (isNaN(page) || page <= 0) {
+			return error(400, 'Invalid page parameter');
+		}
+
 		const now = new Date();
 		const recentTournaments = await db
 			.select()
 			.from(tournaments)
 			.where(lte(tournaments.startDate, now)) // Only include tournaments that have started
 			.orderBy(tournaments.startDate) // Order by how recently they started
-			.limit(10);
+			.limit(limit)
+			.offset((page - 1) * limit);
 
 		return json(recentTournaments, {
 			headers: {

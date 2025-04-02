@@ -5,7 +5,7 @@ import { registrations, tournaments } from '$lib/server/db/schema';
 import { error, json } from '@sveltejs/kit';
 import { and, eq, gt, gte, lte, or } from 'drizzle-orm';
 
-export const GET: RequestHandler = async ({ locals }) => {
+export const GET: RequestHandler = async ({ locals, url }) => {
 	try {
 		const session = await locals.auth();
 		if (!(session?.user?.id || session?.profile?.id)) {
@@ -15,6 +15,16 @@ export const GET: RequestHandler = async ({ locals }) => {
 		const userId = Number.parseInt(session?.user?.id || session.profile!.id);
 		if (isNaN(userId)) {
 			return error(400, 'Invalid user ID');
+		}
+
+		const limit = parseInt(url.searchParams.get('perPage') ?? '10');
+		if (isNaN(limit) || limit <= 0) {
+			return error(400, 'Invalid limit parameter');
+		}
+
+		const page = parseInt(url.searchParams.get('page') ?? '1');
+		if (isNaN(page) || page <= 0) {
+			return error(400, 'Invalid page parameter');
 		}
 
 		const now = new Date();

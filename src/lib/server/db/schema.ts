@@ -57,6 +57,7 @@ export const tournaments = pgTable('tournaments', {
 	startDate: timestamp('start_date').notNull(),
 	endDate: timestamp('end_date').notNull(),
 	shortDescription: text('short_description'),
+	thumbnail: varchar('thumbnail', { length: 511 }), // URL to the thumbnail image
 	description: jsonb('description').$type<TournamentDescription[]>(), // JSON array of {sectionTitle, sectionDescription, sectionImage}
 	registrationDeadline: timestamp('registration_deadline').notNull(),
 	minRank: integer('min_rank'),

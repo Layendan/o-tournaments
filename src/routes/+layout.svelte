@@ -24,6 +24,8 @@
 
 <Navbar session={data.session} />
 
-{@render children()}
+<main class="mx-4 max-w-4xl lg:mx-auto lg:max-w-5xl">
+	{@render children()}
+</main>
 
 <Footer />

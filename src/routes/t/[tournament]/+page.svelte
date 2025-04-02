@@ -29,7 +29,7 @@
 	{/if}
 </svelte:head>
 
-<div class="mx-4 flex flex-col gap-4">
+<div class="flex flex-col gap-4">
 	<h1 class="text-3xl font-bold">
 		{data.tournament.name}
 		{#if data.tournament.isBadged}
