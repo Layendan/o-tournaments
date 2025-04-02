@@ -11,7 +11,7 @@
 
 <a
 	href="/t/{tournament.id}"
-	class="card bg-base-100 group max-w-96 shadow-sm"
+	class="card bg-base-100 group shadow-sm md:max-w-72 lg:max-w-96"
 	in:fade|global={{ duration: 200 }}>
 	<figure>
 		<img
@@ -25,7 +25,7 @@
 		<h2 class="card-title">
 			{tournament.name}
 			{#if tournament.isBadged}
-				<span class="badge badge-soft badge-primary font-semibold">
+				<span class="badge badge-soft badge-accent font-semibold">
 					<Fa icon={faHeartCircleCheck} />
 				</span>
 			{/if}

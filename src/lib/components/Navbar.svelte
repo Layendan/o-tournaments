@@ -9,7 +9,7 @@
 </script>
 
 <navbar class="navbar bg-base-200/80 sticky top-0 z-50 min-h-0 shadow-sm backdrop-blur-lg">
-	<div class="navbar-center flex w-full lg:mx-auto lg:max-w-5xl">
+	<div class="navbar-center flex w-full px-4 lg:mx-auto lg:max-w-5xl">
 		<div class="flex-1">
 			<a href="/">
 				<img src="/favicon.png" alt="Logo" class="mask mask-squircle h-8 w-8" />
@@ -27,7 +27,7 @@
 					<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 					<ul
 						tabindex="0"
-						class="menu menu-sm dropdown-content bg-base-200/80 rounded-box z-1 mt-3 w-52 p-2 shadow backdrop-blur-lg">
+						class="menu menu-sm dropdown-content bg-base-200 rounded-box z-1 mt-3 w-52 p-2 shadow">
 						{#if session.profile}
 							<li>
 								<a

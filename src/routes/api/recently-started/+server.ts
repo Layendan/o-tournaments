@@ -17,14 +17,16 @@ export const GET: RequestHandler = async ({ url }) => {
 			return error(400, 'Invalid page parameter');
 		}
 
+		const limitVal = Math.min(limit, 50);
+
 		const now = new Date();
 		const recentTournaments = await db
 			.select()
 			.from(tournaments)
 			.where(lte(tournaments.startDate, now)) // Only include tournaments that have started
 			.orderBy(tournaments.startDate) // Order by how recently they started
-			.limit(limit)
-			.offset((page - 1) * limit);
+			.limit(limitVal)
+			.offset((page - 1) * limitVal);
 
 		return json(recentTournaments, {
 			headers: {

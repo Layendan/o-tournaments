@@ -71,6 +71,8 @@ export const tournaments = pgTable('tournaments', {
 	isBadged: boolean('is_badged').default(false),
 	discordLink: varchar('discord_link', { length: 255 }),
 	sheetLink: varchar('sheet_link', { length: 255 }),
+	forumLink: varchar('forum_link', { length: 255 }),
+	youtubeLink: varchar('youtube_link', { length: 255 }),
 	twitchLink: varchar('twitch_link', { length: 255 }),
 	createdAt: timestamp('created_at').defaultNow(),
 	updatedAt: timestamp('updated_at').defaultNow()

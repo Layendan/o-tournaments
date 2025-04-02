@@ -12,7 +12,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 			return error(401, 'Unauthorized');
 		}
 
-		const userId = Number.parseInt(session?.user?.id || session.profile!.id);
+		const userId = parseInt(session?.user?.id || session.profile!.id);
 		if (isNaN(userId)) {
 			return error(400, 'Invalid user ID');
 		}
@@ -28,6 +28,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 		}
 
 		const now = new Date();
+		const limitVal = Math.min(limit, 50);
 
 		const recentTournaments = await db
 			.select({
@@ -55,7 +56,8 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 				)
 			) // Only include tournaments that haven't started or are ongoing
 			.orderBy(tournaments.startDate) // Order by how recently they started
-			.limit(10);
+			.limit(limitVal)
+			.offset((page - 1) * limitVal);
 
 		return json(recentTournaments, {
 			headers: {

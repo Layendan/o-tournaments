@@ -5,7 +5,7 @@ if (!OSU_CLIENT_ID) throw new Error('OSU_CLIENT_ID is not set');
 
 if (!OSU_CLIENT_SECRET) throw new Error('OSU_CLIENT_SECRET is not set');
 
-const osuClientId = Number.parseInt(OSU_CLIENT_ID!);
+const osuClientId = parseInt(OSU_CLIENT_ID!);
 
 if (isNaN(osuClientId)) throw new Error('OSU_CLIENT_ID is not a valid number');
 

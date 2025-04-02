@@ -8,22 +8,26 @@
 
 	let { title, tournamentResponse }: { title: string; tournamentResponse: Promise<Response> } =
 		$props();
+
+	const skeletonSize = 4;
 </script>
 
-<div class="bg-base-200/80 container my-4 rounded-lg p-6 shadow-md">
-	<h2 class="mb-6 text-2xl font-bold lg:text-5xl">{title}</h2>
+<div class="bg-base-200/80 my-4 w-full rounded-lg p-6 shadow-md">
+	<h2 class="mb-6 text-2xl font-bold md:text-3xl lg:text-5xl">{title}</h2>
 	{#await getJson<InferSelectModel<typeof tournaments>[]>(tournamentResponse)}
-		<ul class="grid grid-cols-1 gap-4 gap-x-2 lg:grid-cols-[repeat(auto-fill,minmax(24rem,1fr))]">
-			{#each new Array(5) as _}
-				<li class="mx-auto w-96 max-w-full">
+		<ul
+			class="grid grid-cols-1 gap-4 gap-x-2 md:grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(24rem,1fr))]">
+			{#each new Array(skeletonSize) as _}
+				<li class="mx-auto w-full md:w-auto">
 					<ListingSkeleton />
 				</li>
 			{/each}
 		</ul>
 	{:then tournaments}
-		<ul class="grid grid-cols-1 gap-4 gap-x-2 lg:grid-cols-[repeat(auto-fill,minmax(24rem,1fr))]">
+		<ul
+			class="grid grid-cols-1 gap-4 gap-x-2 md:grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(24rem,1fr))]">
 			{#each tournaments as tournament (tournament.id)}
-				<li class="mx-auto w-96 max-w-full">
+				<li class="mx-auto">
 					<Listing {tournament} />
 				</li>
 			{:else}
