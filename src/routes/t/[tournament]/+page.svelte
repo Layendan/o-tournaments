@@ -15,18 +15,14 @@
 	<meta name="description" content={data.tournament.shortDescription} />
 	<meta name="twitter:title" content={data.tournament.name} />
 	<meta name="twitter:description" content={data.tournament.shortDescription} />
+	<meta name="twitter:card" content="summary_large_image" />
 	<meta property="og:type" content="website" />
 	<meta property="og:title" content={data.tournament.name} />
 	<meta property="og:description" content={data.tournament.shortDescription} />
 	<meta property="og:url" content="https://ot.layendan.dev" />
 	<meta property="og:site_name" content="Osu! Tournament Tracker" />
 	<meta property="og:locale" content="en_US" />
-	{#if !!data.tournament.description?.[0]?.sectionImage}
-		<meta property="og:image" content={data.tournament.description[0].sectionImage} />
-		<meta property="og:image:width" content="1200" />
-		<meta property="og:image:height" content="630" />
-		<meta name="twitter:card" content="summary_large_image" />
-	{/if}
+	<meta property="og:image" content={data.tournament.thumbnail} />
 </svelte:head>
 
 <div class="flex flex-col gap-4">

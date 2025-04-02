@@ -26,8 +26,8 @@
 
 <TournamentGrid title="Ongoing Tournaments" tournamentResponse={data.recentlyStartedTournaments} />
 
-<div class="divider"></div>
-
 {#if data.session && data.userTournaments}
+	<div class="divider"></div>
+
 	<TournamentGrid title="Your Tournaments" tournamentResponse={data.userTournaments} />
 {/if}
