@@ -9,6 +9,16 @@
 	let { tournament }: { tournament: InferSelectModel<typeof tournaments> } = $props();
 </script>
 
+<div class="tooltip-content">
+	<h3 class="flex items-center gap-2 py-4 text-lg font-semibold">
+		{tournament.name}
+		{#if tournament.isBadged}
+			<span class="badge badge-soft badge-accent font-semibold">
+				<Fa icon={faHeartCircleCheck} />
+			</span>
+		{/if}
+	</h3>
+</div>
 <a
 	href="/t/{tournament.id}"
 	class="card bg-base-100 group shadow-sm md:max-w-72 lg:max-w-96"

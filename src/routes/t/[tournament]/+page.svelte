@@ -50,11 +50,11 @@
 			{data.tournament.bracketType}
 		</span>
 		<span class="badge badge-soft badge-secondary capitalize">
-			{data.tournament.format}
+			{data.tournament.format}v{data.tournament.format}
 		</span>
-		{#if data.tournament.format === 'team-based'}
+		{#if data.tournament.teamSize > 1}
 			<span class="badge badge-soft badge-accent">
-				{data.tournament.teamSize}v{data.tournament.teamSize}
+				Team Size: {data.tournament.teamSize}
 			</span>
 		{/if}
 		<span class="badge badge-soft badge-success">

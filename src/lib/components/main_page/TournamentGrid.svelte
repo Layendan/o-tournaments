@@ -27,7 +27,7 @@
 		<ul
 			class="grid grid-cols-1 gap-4 gap-x-2 md:grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(24rem,1fr))]">
 			{#each tournaments as tournament (tournament.id)}
-				<li class="mx-auto">
+				<li class="tooltip even:tooltip-left tooltip-right mx-auto">
 					<Listing {tournament} />
 				</li>
 			{:else}

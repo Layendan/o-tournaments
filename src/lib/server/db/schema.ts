@@ -26,7 +26,6 @@ export const staffRoleEnum = pgEnum('staff_role', [
 	'commentator'
 ]);
 export const banPickTypeEnum = pgEnum('ban_pick_type', ['ban', 'pick']);
-export const tournamentFormatEnum = pgEnum('tournament_format', ['1v1', 'team-based']);
 export const bracketTypeEnum = pgEnum('bracket_type', [
 	'single elimination',
 	'double elimination',
@@ -63,7 +62,7 @@ export const tournaments = pgTable('tournaments', {
 	minRank: integer('min_rank'),
 	maxRank: integer('max_rank'),
 	countryRestriction: jsonb('country_restriction').$type<TCountryCode[]>(), // JSON array of country codes
-	format: tournamentFormatEnum('format').notNull(),
+	format: integer('format').notNull().default(1), // 1: 1v1, 2: 2v2, 3: 3v3, etc.
 	teamSize: integer('team_size').notNull().default(1),
 	teamsCount: integer('teams_count').default(1),
 	bracketType: bracketTypeEnum('bracket_type').notNull(),
