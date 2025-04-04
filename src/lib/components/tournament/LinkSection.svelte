@@ -21,7 +21,7 @@
 						rel="noopener noreferrer"
 						class="flex items-center gap-1">
 						<Fa icon={faComments} />
-						Forum Link
+						Forum Page
 					</a>
 				</span>
 			{/if}
@@ -33,7 +33,7 @@
 						rel="noopener noreferrer"
 						class="flex items-center gap-1">
 						<Fa icon={faTable} />
-						Main Sheet Link
+						Main Sheet
 					</a>
 				</span>
 			{/if}
@@ -45,7 +45,7 @@
 						rel="noopener noreferrer"
 						class="flex items-center gap-1">
 						<Fa icon={faDiscord} />
-						Discord Link
+						Discord
 					</a>
 				</span>
 			{/if}
@@ -57,7 +57,7 @@
 						rel="noopener noreferrer"
 						class="flex items-center gap-1">
 						<Fa icon={faTwitch} />
-						Twitch Link
+						Twitch
 					</a>
 				</span>
 			{/if}

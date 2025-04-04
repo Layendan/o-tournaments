@@ -24,11 +24,7 @@ export const GET: RequestHandler = async ({ params }) => {
 
 		const tournament = tournamentResults[0];
 
-		return json(tournament, {
-			headers: {
-				'Cache-Control': 'public, max-age=1800'
-			}
-		});
+		return json(tournament);
 	} catch (err) {
 		console.error('Error fetching tournament:', err);
 		return error(500, 'Internal server error');

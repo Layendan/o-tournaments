@@ -9,7 +9,7 @@
 	let { tournament }: { tournament: InferSelectModel<typeof tournaments> } = $props();
 </script>
 
-<div class="tooltip-content">
+<div class="tooltip-content hidden md:inline-block">
 	<h3 class="flex items-center gap-2 py-4 text-lg font-semibold">
 		{tournament.name}
 		{#if tournament.isBadged}
@@ -31,7 +31,7 @@
 			decoding="async"
 			class="skeleton aspect-video rounded-b-none transition-[filter] duration-200 group-hover:brightness-105" />
 	</figure>
-	<div class="card-body group-hover:bg-base-300 rounded-b-lg transition-colors duration-200">
+	<div class="card-body group-hocus:bg-base-300 rounded-b-lg transition-colors duration-200">
 		<h2 class="card-title">
 			{tournament.name}
 			{#if tournament.isBadged}
