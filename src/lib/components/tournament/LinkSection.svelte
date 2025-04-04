@@ -11,7 +11,7 @@
 
 {#if tournament.forumLink || tournament.sheetLink || tournament.discordLink || tournament.twitchLink || tournament.youtubeLink}
 	<div>
-		<h3 class="font-semibold">Links</h3>
+		<h3 class="text-left font-semibold">Links</h3>
 		<span class="mt-2 flex flex-wrap gap-1">
 			{#if tournament.forumLink}
 				<span class="badge badge-soft badge-primary">

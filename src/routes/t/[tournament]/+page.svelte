@@ -1,11 +1,11 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
 
+	import CountryRestrictions from '$lib/components/tournament/CountryRestrictions.svelte';
 	import EligibilityBanner from '$lib/components/tournament/EligibilityBanner.svelte';
 	import LinkSection from '$lib/components/tournament/LinkSection.svelte';
-	import { getFlagPath } from '$lib/index';
+	import TagsSection from '$lib/components/tournament/TagsSection.svelte';
 	import { faHeartCircleCheck } from '@fortawesome/free-solid-svg-icons';
-	import { getCountryData } from 'countries-list';
 	import Fa from 'svelte-fa';
 
 	let { data }: PageProps = $props();
@@ -45,49 +45,9 @@
 		{/if}
 	</h1>
 
-	<span class="flex flex-wrap gap-1">
-		<span class="badge badge-soft badge-primary capitalize">
-			{data.tournament.bracketType}
-		</span>
-		<span class="badge badge-soft badge-secondary capitalize">
-			{data.tournament.format}v{data.tournament.format}
-		</span>
-		{#if data.tournament.teamSize > 1}
-			<span class="badge badge-soft badge-accent">
-				Team Size: {data.tournament.teamSize}
-			</span>
-		{/if}
-		<span class="badge badge-soft badge-success">
-			Start Date: {new Date(data.tournament.startDate).toLocaleString()}
-		</span>
-		<span class="badge badge-soft badge-warning">
-			End Date: {new Date(data.tournament.endDate).toLocaleString()}
-		</span>
-		{#if data.tournament.minRank || data.tournament.maxRank}
-			<span class="badge badge-soft badge-info">
-				Rank Range: {(data.tournament.minRank ?? 0).toLocaleString()} - {(
-					data.tournament.maxRank ?? Infinity
-				).toLocaleString()}
-			</span>
-		{/if}
-	</span>
+	<TagsSection tournament={data.tournament} />
 
-	{#if data.tournament.countryRestriction?.length}
-		<div>
-			<h3 class="font-semibold">Country Restriction</h3>
-			<span class="mt-2 flex flex-wrap gap-1">
-				{#each data.tournament.countryRestriction as country (country)}
-					<span class="badge badge-soft badge-info">
-						<div
-							style="background-image: url({getFlagPath(country)})"
-							class="aspect-[15/11] h-4 rounded-sm bg-cover bg-center bg-no-repeat">
-						</div>
-						{getCountryData(country).name}
-					</span>
-				{/each}
-			</span>
-		</div>
-	{/if}
+	<CountryRestrictions tournament={data.tournament} />
 
 	<LinkSection tournament={data.tournament} />
 

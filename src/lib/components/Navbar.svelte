@@ -2,7 +2,7 @@
 	import type { Session } from '@auth/sveltekit';
 
 	import { SignIn, SignOut } from '@auth/sveltekit/components';
-	import { faExternalLink } from '@fortawesome/free-solid-svg-icons';
+	import { faExternalLink, faPlus } from '@fortawesome/free-solid-svg-icons';
 	import Fa from 'svelte-fa';
 
 	let { session }: { session: Session | null } = $props();
@@ -15,11 +15,18 @@
 				<img src="/logo.png" alt="Logo" class="mask mask-squircle h-8 w-8" />
 			</a>
 			{#if session}
-				<a href="/t/create" class="sm:btn btn-soft btn-primary hidden"> Create Tournament </a>
+				<div class="tooltip tooltip-bottom tooltip-primary" data-tip="Create New Tournament">
+					<a href="/t/create" class="sm:btn btn-soft btn-primary hidden">
+						<Fa icon={faPlus} />
+					</a>
+				</div>
 			{/if}
 		</div>
 		<div class="flex gap-2">
-			<input type="text" placeholder="Search" class="input input-bordered w-24 md:w-auto" />
+			<input
+				type="text"
+				placeholder="Search"
+				class="md:input input-bordered hidden w-24 md:w-auto" />
 			{#if session}
 				<div class="dropdown dropdown-end">
 					<button class="btn btn-ghost btn-circle avatar">
