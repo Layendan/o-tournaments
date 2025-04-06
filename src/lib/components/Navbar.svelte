@@ -19,8 +19,8 @@
 <navbar class="navbar bg-base-200/80 sticky top-0 z-50 shadow-sm backdrop-blur-lg backdrop-filter">
 	<div class="navbar-center flex w-full px-4 lg:mx-auto lg:max-w-5xl">
 		<div class="flex flex-1 flex-row items-center gap-4">
-			<a href="/" class="transition-transform duration-75 hover:scale-125">
-				<img src="/logo.png" alt="Logo" class="mask mask-squircle h-8 w-8" />
+			<a href="/" class="transition-transform duration-75 hover:scale-110">
+				<img src="/logo.png" alt="Logo" class="mask mask-squircle size-10" />
 			</a>
 			{#if session}
 				<div class="tooltip tooltip-bottom tooltip-primary" data-tip="Create New Tournament">
