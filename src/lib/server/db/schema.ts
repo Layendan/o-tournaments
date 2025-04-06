@@ -38,7 +38,7 @@ export const bracketTypeEnum = pgEnum('bracket_type', [
 type TournamentDescription = {
 	sectionTitle: string;
 	sectionDescription: string;
-	sectionImage?: string;
+	sectionImage: string | null;
 };
 type PlayerScore = {
 	playerId: number;
@@ -55,18 +55,18 @@ export const tournaments = pgTable('tournaments', {
 	name: varchar('name', { length: 100 }).notNull(),
 	startDate: timestamp('start_date').notNull(),
 	endDate: timestamp('end_date').notNull(),
-	shortDescription: text('short_description'),
-	thumbnail: varchar('thumbnail', { length: 511 }), // URL to the thumbnail image
+	shortDescription: varchar('short_description', { length: 255 }).notNull(), // Short description for the tournament
+	thumbnail: varchar('thumbnail', { length: 511 }).notNull(), // URL to the thumbnail image
 	description: jsonb('description').$type<TournamentDescription[]>(), // JSON array of {sectionTitle, sectionDescription, sectionImage}
 	registrationDeadline: timestamp('registration_deadline').notNull(),
 	minRank: integer('min_rank'),
 	maxRank: integer('max_rank'),
+	graceRank: integer('grace_rank').notNull().default(0),
 	countryRestriction: jsonb('country_restriction').$type<TCountryCode[]>(), // JSON array of country codes
 	format: integer('format').notNull().default(1), // 1: 1v1, 2: 2v2, 3: 3v3, etc.
 	teamSize: integer('team_size').notNull().default(1),
-	teamsCount: integer('teams_count').default(1),
+	teamsCount: integer('teams_count'),
 	bracketType: bracketTypeEnum('bracket_type').notNull(),
-	prizeDescription: text('prize_description'),
 	isBadged: boolean('is_badged').default(false),
 	discordLink: varchar('discord_link', { length: 255 }),
 	sheetLink: varchar('sheet_link', { length: 255 }),
@@ -184,9 +184,13 @@ export const matchDetails = pgTable('match_details', {
 export const staff = pgTable('staff', {
 	id: serial('id').primaryKey(),
 	username: varchar('username', { length: 50 }).notNull(),
-	osuId: integer('osu_id').unique(),
+	profilePicture: varchar('profile_picture', { length: 255 }).notNull(),
+	osuId: integer('osu_id').notNull(),
 	role: staffRoleEnum('role').notNull(),
-	country: varchar('country', { length: 2 })
+	country: varchar('country', { length: 2 }).notNull().$type<TCountryCode>(),
+	tournamentId: integer('tournament_id')
+		.references(() => tournaments.id)
+		.notNull()
 });
 
 // Commentators for matches

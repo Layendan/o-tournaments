@@ -2,7 +2,15 @@
 	import type { Session } from '@auth/sveltekit';
 
 	import { SignIn, SignOut } from '@auth/sveltekit/components';
-	import { faExternalLink, faPlus } from '@fortawesome/free-solid-svg-icons';
+	import {
+		faBookBookmark,
+		faChartLine,
+		faCog,
+		faMagnifyingGlass,
+		faPlus,
+		faRightFromBracket,
+		faUser
+	} from '@fortawesome/free-solid-svg-icons';
 	import Fa from 'svelte-fa';
 
 	let { session }: { session: Session | null } = $props();
@@ -11,22 +19,23 @@
 <navbar class="navbar bg-base-200/80 sticky top-0 z-50 shadow-sm backdrop-blur-lg backdrop-filter">
 	<div class="navbar-center flex w-full px-4 lg:mx-auto lg:max-w-5xl">
 		<div class="flex flex-1 flex-row items-center gap-4">
-			<a href="/">
+			<a href="/" class="transition-transform duration-75 hover:scale-125">
 				<img src="/logo.png" alt="Logo" class="mask mask-squircle h-8 w-8" />
 			</a>
 			{#if session}
 				<div class="tooltip tooltip-bottom tooltip-primary" data-tip="Create New Tournament">
 					<a href="/t/create" class="sm:btn btn-soft btn-primary hidden">
 						<Fa icon={faPlus} />
+						New
 					</a>
 				</div>
 			{/if}
 		</div>
 		<div class="flex gap-2">
-			<input
-				type="text"
-				placeholder="Search"
-				class="md:input input-bordered hidden w-24 md:w-auto" />
+			<label class="sm:input input-bordered hidden md:w-auto">
+				<Fa icon={faMagnifyingGlass} class="h-[1em] opacity-50" />
+				<input type="text" placeholder="Search" />
+			</label>
 			{#if session}
 				<div class="dropdown dropdown-end">
 					<button class="btn btn-ghost btn-circle avatar">
@@ -44,14 +53,27 @@
 									href="https://osu.ppy.sh/users/{session.profile.id}"
 									rel="noopener noreferrer"
 									target="_blank">
+									<Fa icon={faUser} />
 									Profile
-									<Fa icon={faExternalLink} />
 								</a>
 							</li>
 						{/if}
-						<li><a href="/settings">Settings</a></li>
+
+						<div class="divider my-0"></div>
+
+						<li><a href="/t/create"><Fa icon={faPlus} /> Create Tournament </a></li>
+						<li><a href="/my-tournaments"><Fa icon={faBookBookmark} /> Your Tournaments </a></li>
+						<li>
+							<a href="/participating"><Fa icon={faChartLine} /> Participating Tournaments </a>
+						</li>
+
+						<div class="divider my-0"></div>
+
+						<li><a href="/settings"> <Fa icon={faCog} />Settings </a></li>
 						<SignOut className="[&>button]:w-full">
-							<li slot="submitButton"><div>Sign Out</div></li>
+							<li slot="submitButton">
+								<div class="inline-flex"><Fa icon={faRightFromBracket} /> Sign Out</div>
+							</li>
 						</SignOut>
 					</ul>
 				</div>

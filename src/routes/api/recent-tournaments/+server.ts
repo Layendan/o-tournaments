@@ -26,11 +26,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			.limit(limitVal)
 			.offset((page - 1) * limitVal);
 
-		return json(recentTournaments, {
-			headers: {
-				'Cache-Control': 'public, max-age=1800'
-			}
-		});
+		return json(recentTournaments);
 	} catch (err) {
 		console.error('Error fetching recent tournaments:', err);
 		return error(500, 'Internal Server Error');

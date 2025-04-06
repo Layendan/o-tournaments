@@ -1,14 +1,26 @@
 <script lang="ts">
 	import type { tournaments } from '$lib/server/db/schema';
+	import type { TCountryCode } from 'countries-list';
 	import type { InferSelectModel } from 'drizzle-orm';
 
 	import { faHeartCircleCheck } from '@fortawesome/free-solid-svg-icons';
 	import Fa from 'svelte-fa';
 	import { fade } from 'svelte/transition';
 	import CountryRestrictions from '../tournament/CountryRestrictions.svelte';
+	import ElegibilityBanner from '../tournament/ElegibilityBanner.svelte';
 	import TagsSection from '../tournament/TagsSection.svelte';
 
-	let { tournament }: { tournament: InferSelectModel<typeof tournaments> } = $props();
+	let {
+		tournament,
+		profile
+	}: {
+		tournament: InferSelectModel<typeof tournaments>;
+		profile?: {
+			global_rank: number;
+			country_code: TCountryCode;
+			is_restricted: boolean;
+		};
+	} = $props();
 </script>
 
 <div class="tooltip-content hidden flex-col gap-2 p-4 md:flex">
@@ -28,6 +40,7 @@
 	</h3>
 	<TagsSection {tournament} />
 	<CountryRestrictions {tournament} displayTitle={false} />
+	<ElegibilityBanner {profile} {tournament} showReasons={false} />
 </div>
 <a
 	href="/t/{tournament.id}"

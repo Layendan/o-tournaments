@@ -20,14 +20,26 @@
 	<meta property="og:locale" content="en_US" />
 </svelte:head>
 
-{#if data.session && data.userTournaments}
-	<TournamentGrid title="Your Tournaments" tournamentResponse={data.userTournaments} />
+{#if data.session && data.participatingTournaments}
+	<TournamentGrid
+		title="Participating Tournaments"
+		tournamentResponse={data.participatingTournaments}
+		profile={data.session.profile}
+		href="/participating" />
 
 	<div class="divider"></div>
 {/if}
 
-<TournamentGrid title="Recent Tournaments" tournamentResponse={data.recentTournaments} />
+<TournamentGrid
+	title="Recent Tournaments"
+	tournamentResponse={data.recentTournaments}
+	profile={data.session?.profile}
+	href="/recent" />
 
 <div class="divider"></div>
 
-<TournamentGrid title="Ongoing Tournaments" tournamentResponse={data.recentlyStartedTournaments} />
+<TournamentGrid
+	title="Ongoing Tournaments"
+	tournamentResponse={data.recentlyStartedTournaments}
+	profile={data.session?.profile}
+	href="/ongoing" />

@@ -1,4 +1,4 @@
-import type { tournaments } from '$lib/server/db/schema';
+import type { staff, tournaments } from '$lib/server/db/schema';
 import type { InferSelectModel } from 'drizzle-orm';
 import type { PageLoad } from './$types';
 
@@ -6,15 +6,17 @@ import { error } from '@sveltejs/kit';
 
 export const load: PageLoad = async ({ data, fetch, params }) => {
 	try {
-		const tournament = await fetch(`/api/tournament/${params.tournament}`);
+		const tournamentRes = await fetch(`/api/tournament/${params.tournament}`);
 
-		if (tournament.status === 404) throw new Error('Tournament not found', { cause: 404 });
+		if (tournamentRes.status === 404) throw new Error('Tournament not found', { cause: 404 });
 
-		const tournamentData: InferSelectModel<typeof tournaments> = await tournament.json();
+		const tournamentJson: InferSelectModel<typeof tournaments> & {
+			staff: InferSelectModel<typeof staff>[];
+		} = await tournamentRes.json();
 
 		return {
 			session: data.session,
-			tournament: tournamentData
+			tournament: tournamentJson
 		};
 	} catch (err) {
 		console.error(err);

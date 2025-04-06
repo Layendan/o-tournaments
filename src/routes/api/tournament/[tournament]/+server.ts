@@ -1,7 +1,7 @@
 import type { RequestHandler } from './$types';
 
 import { db } from '$lib/server/db';
-import { tournaments } from '$lib/server/db/schema';
+import { staff, tournaments } from '$lib/server/db/schema';
 import { error, json } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 
@@ -13,16 +13,24 @@ export const GET: RequestHandler = async ({ params }) => {
 			return error(400, 'Invalid tournament ID');
 		}
 
-		const tournamentResults = await db
+		const tournamentRows = await db
 			.select()
 			.from(tournaments)
-			.where(eq(tournaments.id, tournamentId));
+			.where(eq(tournaments.id, tournamentId))
+			.leftJoin(staff, eq(staff.tournamentId, tournaments.id));
 
-		if (tournamentResults.length === 0) {
+		// Group staff into an array for the tournament
+		const tournament =
+			tournamentRows.length > 0
+				? {
+						...tournamentRows[0].tournaments,
+						staff: tournamentRows.filter((row) => row.staff !== null).map((row) => row.staff)
+					}
+				: null;
+
+		if (!tournament) {
 			return error(404, 'Tournament not found');
 		}
-
-		const tournament = tournamentResults[0];
 
 		return json(tournament);
 	} catch (err) {

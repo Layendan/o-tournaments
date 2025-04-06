@@ -2,10 +2,10 @@
 	import type { PageProps } from './$types';
 
 	import CountryRestrictions from '$lib/components/tournament/CountryRestrictions.svelte';
-	import EligibilityBanner from '$lib/components/tournament/EligibilityBanner.svelte';
+	import ElegibilityBanner from '$lib/components/tournament/ElegibilityBanner.svelte';
 	import LinkSection from '$lib/components/tournament/LinkSection.svelte';
 	import TagsSection from '$lib/components/tournament/TagsSection.svelte';
-	import { faHeartCircleCheck } from '@fortawesome/free-solid-svg-icons';
+	import { faExternalLink, faHeartCircleCheck } from '@fortawesome/free-solid-svg-icons';
 	import Fa from 'svelte-fa';
 
 	let { data }: PageProps = $props();
@@ -53,7 +53,36 @@
 
 	<p>{data.tournament.shortDescription}</p>
 
-	<EligibilityBanner profile={data.session?.profile} tournament={data.tournament} />
+	{#if data.tournament.staff.length > 0}
+		<ul class="list bg-base-200 rounded-box justify-center shadow-md">
+			<li class="p-4 pb-2 text-2xl font-semibold tracking-wide">Staff</li>
+			{#each data.tournament.staff as staff (staff.id)}
+				<li class="list-row">
+					<div>
+						<img class="rounded-box size-10" src={staff.profilePicture} alt="profile_picture" />
+					</div>
+					<div class="flex items-center gap-4">
+						<div>
+							<div>{staff.username}</div>
+							<div class="text-xs font-semibold uppercase opacity-60">{staff.role}</div>
+						</div>
+						<a
+							href="https://osu.ppy.sh/users/{staff.osuId}"
+							target="_blank"
+							rel="noopener noreferrer">
+							<div
+								class="tooltip tooltip-top sm:tooltip-right tooltip-primary"
+								data-tip="View Profile">
+								<Fa icon={faExternalLink} />
+							</div>
+						</a>
+					</div>
+				</li>
+			{/each}
+		</ul>
+	{/if}
+
+	<ElegibilityBanner profile={data.session?.profile} tournament={data.tournament} />
 
 	{#if data.tournament.description}
 		{#each data.tournament.description as paragraph (paragraph.sectionTitle)}

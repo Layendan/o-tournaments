@@ -14,9 +14,9 @@
 {#if tournament.countryRestriction?.length}
 	<div>
 		{#if displayTitle}
-			<h3 class="text-left font-semibold">Country Restrictions</h3>
+			<h3 class="mb-2 text-left font-semibold">Country Restrictions</h3>
 		{/if}
-		<span class="mt-2 flex flex-wrap gap-1">
+		<span class="flex flex-wrap gap-1">
 			{#each tournament.countryRestriction as country (country)}
 				<span class="badge badge-soft badge-info">
 					<div

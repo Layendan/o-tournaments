@@ -1,9 +1,9 @@
 import type { RequestHandler } from './$types';
 
 import { db } from '$lib/server/db';
-import { registrations, tournaments } from '$lib/server/db/schema';
+import { staff, tournaments } from '$lib/server/db/schema';
 import { error, json } from '@sveltejs/kit';
-import { and, eq, gt, gte, lte, or } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 
 export const GET: RequestHandler = async ({ locals, url }) => {
 	try {
@@ -27,43 +27,22 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 			return error(400, 'Invalid page parameter');
 		}
 
-		const now = new Date();
 		const limitVal = Math.min(limit, 50);
 
 		const recentTournaments = await db
-			.select({
-				id: tournaments.id,
-				name: tournaments.name,
-				startDate: tournaments.startDate,
-				endDate: tournaments.endDate,
-				shortDescription: tournaments.shortDescription,
-				registrationDeadline: tournaments.registrationDeadline,
-				createdAt: tournaments.createdAt
-			})
+			.select()
 			.from(tournaments)
-			.innerJoin(
-				registrations,
-				and(
-					eq(registrations.tournamentId, tournaments.id),
-					eq(registrations.playerId, userId),
-					eq(registrations.isActive, true)
-				)
-			)
-			.where(
-				or(
-					gt(tournaments.startDate, now),
-					and(lte(tournaments.startDate, now), gte(tournaments.endDate, now))
-				)
-			) // Only include tournaments that haven't started or are ongoing
+			.innerJoin(staff, and(eq(staff.tournamentId, tournaments.id), eq(staff.osuId, userId)))
 			.orderBy(tournaments.startDate) // Order by how recently they started
 			.limit(limitVal)
 			.offset((page - 1) * limitVal);
 
-		return json(recentTournaments, {
-			headers: {
-				'Cache-Control': 'public, max-age=1800'
-			}
-		});
+		return json(
+			recentTournaments.map((tournament) => ({
+				...tournament.tournaments,
+				staff: tournament.staff
+			}))
+		);
 	} catch (err) {
 		console.error('Error fetching your tournaments:', err);
 		return error(500, 'Internal Server Error');
