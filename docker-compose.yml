@@ -21,7 +21,7 @@ services:
       - db
     working_dir: /app
     env_file:
-      - ./.env
+      - ./.env.prod
     build:
       context: ./
     logging:
