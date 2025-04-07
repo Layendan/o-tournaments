@@ -32,13 +32,19 @@
 	<meta name="description" content="Create a tournament to get started!" />
 	<meta name="twitter:title" content="Create a Tournament" />
 	<meta name="twitter:description" content="Create a tournament to get started!" />
-	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:card" content="summary" />
 	<meta property="og:type" content="website" />
 	<meta property="og:title" content="Create a Tournament" />
 	<meta property="og:description" content="Create a tournament to get started!" />
 	<meta property="og:url" content="https://ot.layendan.dev/t/create" />
 	<meta property="og:site_name" content="Osu! Tournament Tracker" />
 	<meta property="og:locale" content="en_US" />
+	<meta property="og:image" content="/logo.png" />
+	<meta property="og:image:alt" content="Osu! Tournament Tracker Logo" />
+	<meta property="og:image:type" content="image/png" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="1200" />
+	<meta property="og:image:secure_url" content="https://ot.layendan.dev/logo.png" />
 </svelte:head>
 
 <h1 class="mt-4 mb-2 text-5xl font-bold">Create a Tournament</h1>
