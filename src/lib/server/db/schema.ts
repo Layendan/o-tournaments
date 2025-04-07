@@ -189,7 +189,7 @@ export const staff = pgTable('staff', {
 	role: staffRoleEnum('role').notNull(),
 	country: varchar('country', { length: 2 }).notNull().$type<TCountryCode>(),
 	tournamentId: integer('tournament_id')
-		.references(() => tournaments.id)
+		.references(() => tournaments.id, { onDelete: 'cascade' })
 		.notNull()
 });
 

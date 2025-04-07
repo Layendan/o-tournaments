@@ -2,7 +2,7 @@ import type { Actions } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 
 import { parse } from 'querystring';
-import { error, redirect } from '@sveltejs/kit';
+import { error, fail, redirect } from '@sveltejs/kit';
 
 export const load: PageServerLoad = async ({ parent }) => {
 	const data = await parent();
@@ -17,13 +17,13 @@ export const actions: Actions = {
 		const session = await locals.auth();
 
 		if (!session) {
-			return error(401, 'Unauthorized');
+			return fail(401, { message: 'Unauthorized' });
 		}
 
 		const requestBody = await request.text();
 
 		if (!requestBody) {
-			return error(400, 'Invalid request body');
+			return fail(400, { message: 'Invalid request body' });
 		}
 
 		// Parse the URL-encoded request body
@@ -54,12 +54,12 @@ export const actions: Actions = {
 		if (!response.ok) {
 			const errorData = await response.json();
 			console.error('Error creating tournament:', errorData);
-			return error(response.status, 'Failed to create tournament');
+			return fail(response.status, errorData);
 		}
 
 		const tournament: { id: number } = await response.json();
 		if (!tournament) {
-			return error(500, 'Failed to parse response');
+			return fail(500, { message: 'Failed to create tournament' });
 		}
 
 		return redirect(303, `/t/${tournament.id}`);

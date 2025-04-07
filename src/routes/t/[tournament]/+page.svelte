@@ -45,6 +45,31 @@
 		{/if}
 	</h1>
 
+	{#if data.session?.profile?.id && data.tournament.staff.find((staff) => staff.role === 'host' && staff.osuId === data.session!.profile.id)}
+		<fieldset
+			class="fieldset bg-base-200/80 border-base-300 rounded-box grid-cols-2 gap-4 border p-4">
+			<legend class="fieldset-legend">Admin Panel</legend>
+			<form method="POST" action="?/edit" class="w-full">
+				<button type="submit" class="btn btn-warning w-full"> Edit </button>
+			</form>
+			<form
+				method="POST"
+				action="?/delete"
+				class="w-full"
+				onsubmit={(e) => {
+					if (
+						!confirm(
+							'Are you sure you want to delete this tournament? This action cannot be undone.'
+						)
+					) {
+						e.preventDefault();
+					}
+				}}>
+				<button type="submit" class="btn btn-error w-full"> Delete </button>
+			</form>
+		</fieldset>
+	{/if}
+
 	<TagsSection tournament={data.tournament} />
 
 	<CountryRestrictions tournament={data.tournament} />

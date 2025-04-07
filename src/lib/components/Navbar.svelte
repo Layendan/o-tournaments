@@ -17,7 +17,7 @@
 </script>
 
 <navbar class="navbar bg-base-200/80 sticky top-0 z-50 shadow-sm backdrop-blur-lg backdrop-filter">
-	<div class="navbar-center flex w-full px-4 lg:mx-auto lg:max-w-5xl">
+	<div class="navbar-center flex w-full px-4 lg:mx-auto lg:max-w-5xl 2xl:max-w-7xl">
 		<div class="flex flex-1 flex-row items-center gap-4">
 			<a href="/" class="transition-transform duration-75 hover:scale-110">
 				<img src="/logo.png" alt="Logo" class="mask mask-squircle size-10" />

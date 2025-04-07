@@ -13,7 +13,7 @@
 		title,
 		tournamentResponse,
 		profile,
-		skeletonSize = 4,
+		skeletonSize = 6,
 		href
 	}: {
 		title: string;
@@ -52,7 +52,8 @@
 		<ul
 			class="grid grid-cols-1 gap-4 gap-x-2 md:grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(24rem,1fr))]">
 			{#each tournaments as tournament (tournament.id)}
-				<li class="tooltip even:tooltip-left odd:tooltip-right mx-auto">
+				<li
+					class="tooltip max-2xl:even:tooltip-left max-2xl:odd:tooltip-right 2xl:nth-[3n]:tooltip-left 2xl:not-nth-[3n]:tooltip-right mx-auto">
 					<Listing {tournament} {profile} />
 				</li>
 			{:else}

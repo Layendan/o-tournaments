@@ -6,13 +6,16 @@
 	import { getCountryData, getCountryDataList } from 'countries-list';
 	import Fa from 'svelte-fa';
 
-	let startDate: Date;
-	let registrationDeadline: Date;
+	let startDate: Date = $state(new Date());
+	let registrationDeadline: Date = $state(new Date());
 
-	let countryRestrictions: string[] = [];
-	let countryRestrictionsInput: string;
+	let countryRestrictions: string[] = $state([]);
+	let countryRestrictionsInput: string | undefined = $state(undefined);
 
-	let minRank: string;
+	let minRank: string | undefined = $state(undefined);
+	let format: string = $state('1');
+	let teamSize: number = $state(1);
+	let teamSizeMin: number = $derived(Math.max(parseInt(format), teamSize));
 
 	function addCountryRestriction() {
 		if (countryRestrictionsInput && countryRestrictionsInput.length === 2) {
@@ -148,7 +151,7 @@
 		<input type="number" id="minRank" name="minRank" class="input" min="0" bind:value={minRank} />
 
 		<label class="fieldset-label" for="maxRank">Maximum Rank</label>
-		<input type="number" id="maxRank" name="maxRank" class="input" min={minRank + 1 || 1} />
+		<input type="number" id="maxRank" name="maxRank" class="input" min={+(minRank ?? 0) + 1} />
 
 		<label class="fieldset-label" for="graceRank">
 			Rank Grace Range <p class="text-error">*</p>
@@ -160,7 +163,7 @@
 		<label class="fieldset-label" for="format">
 			Format <p class="text-error">*</p>
 		</label>
-		<select id="format" name="format" class="select" required>
+		<select id="format" name="format" class="select" required bind:value={format}>
 			<option value="1">1v1</option>
 			<option value="2">2v2</option>
 			<option value="3">3v3</option>
@@ -172,7 +175,14 @@
 		<label class="fieldset-label" for="teamSize">
 			Team Size <p class="text-error">*</p>
 		</label>
-		<input type="number" id="teamSize" name="teamSize" class="input" min="1" value="1" required />
+		<input
+			type="number"
+			id="teamSize"
+			name="teamSize"
+			class="input"
+			min={teamSizeMin}
+			bind:value={teamSize}
+			required />
 
 		<label class="fieldset-label" for="teamsCount"> Max Team Amount </label>
 		<input type="number" id="teamsCount" name="teamsCount" class="input" min="1" />
@@ -200,7 +210,7 @@
 				list="countryRestrictionsList"
 				type="text"
 				bind:value={countryRestrictionsInput}
-				on:keydown={(e) => {
+				onkeydown={(e) => {
 					if (e.key === 'Enter') {
 						e.preventDefault();
 						addCountryRestriction();
@@ -211,10 +221,7 @@
 					<option value={iso2}>{name}</option>
 				{/each}
 			</datalist>
-			<button
-				type="button"
-				class="btn btn-primary join-item"
-				on:click|preventDefault={addCountryRestriction}>
+			<button type="button" class="btn btn-primary join-item" onclick={addCountryRestriction}>
 				Add
 			</button>
 		</div>
@@ -230,7 +237,7 @@
 						<button
 							type="button"
 							class="link"
-							on:click={() =>
+							onclick={() =>
 								(countryRestrictions = countryRestrictions.filter((c) => c !== country))}>
 							<Fa icon={faX} class="size-1.5" />
 						</button>
@@ -240,7 +247,7 @@
 			<button
 				class="btn btn-error btn-outline btn-sm w-fit"
 				type="button"
-				on:click={() => (countryRestrictions = [])}>
+				onclick={() => (countryRestrictions = [])}>
 				Clear All
 			</button>
 		{/if}
