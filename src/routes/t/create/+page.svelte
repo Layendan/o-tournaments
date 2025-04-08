@@ -172,7 +172,11 @@
 				class="input validator"
 				required
 				bind:value={startDate}
-				min={registrationDeadline ? new Date(registrationDeadline).toISOString() : undefined} />
+				min={registrationDeadline
+					? new Date(registrationDeadline + 'Z')
+							.toISOString()
+							.slice(0, new Date(registrationDeadline + 'Z').toISOString().lastIndexOf(':'))
+					: undefined} />
 
 			<label class="fieldset-label" for="endDate">
 				End Date <i>(UTC)</i>
@@ -185,7 +189,14 @@
 				class="input validator"
 				required
 				bind:value={endDate}
-				min={startDate ? new Date(startDate).toISOString() : undefined} />
+				min={startDate || registrationDeadline
+					? new Date((startDate ?? registrationDeadline!) + 'Z')
+							.toISOString()
+							.slice(
+								0,
+								new Date((startDate ?? registrationDeadline!) + 'Z').toISOString().lastIndexOf(':')
+							)
+					: undefined} />
 		</fieldset>
 
 		<fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-full grow border p-4">
