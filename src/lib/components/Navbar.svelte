@@ -38,7 +38,7 @@
 			</label>
 			{#if session}
 				<div class="dropdown dropdown-end">
-					<button class="btn btn-ghost btn-circle avatar">
+					<button tabindex="0" class="btn btn-ghost btn-circle avatar">
 						<div class="mask mask-squircle w-14">
 							<img alt="avatar" src={session.user?.image} />
 						</div>
