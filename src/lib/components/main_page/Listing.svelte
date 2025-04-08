@@ -27,8 +27,6 @@
 	<img
 		src={tournament.thumbnail}
 		alt={tournament.name}
-		loading="lazy"
-		decoding="async"
 		class="skeleton max-h-24 w-full rounded-lg object-cover object-center" />
 	<h3 class="flex items-center gap-2 text-lg font-semibold">
 		{tournament.name}
@@ -50,8 +48,6 @@
 		<img
 			src={tournament.thumbnail}
 			alt={tournament.name}
-			loading="lazy"
-			decoding="async"
 			class="skeleton aspect-video rounded-b-none object-cover object-center transition-[filter] duration-200 group-hover:brightness-105" />
 	</figure>
 	<div class="card-body group-hocus:bg-base-300 rounded-b-lg transition-colors duration-200">

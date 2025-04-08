@@ -89,7 +89,9 @@
 <form method="POST" class="flex flex-col gap-4">
 	<div class="flex w-full gap-4 not-md:flex-col">
 		<fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-full grow border p-4">
-			<legend class="fieldset-legend text-lg md:text-2xl">Tournament Details</legend>
+			<legend class="fieldset-legend text-lg whitespace-nowrap md:text-2xl">
+				Tournament Details
+			</legend>
 
 			<label class="fieldset-label" for="name">
 				Tournament Name <p class="text-error">*</p>
@@ -127,7 +129,8 @@
 				class="input validator"
 				maxlength="512"
 				required
-				placeholder="URL"
+				placeholder="Thumbnail URL"
+				autocomplete="off"
 				bind:value={thumbnail} />
 
 			<label class="label fieldset-label mt-2 cursor-pointer" for="isBadged">
@@ -181,6 +184,7 @@
 				name="endDate"
 				class="input validator"
 				required
+				bind:value={endDate}
 				min={startDate ? new Date(startDate).toISOString() : undefined} />
 		</fieldset>
 
@@ -378,8 +382,6 @@
 		<img
 			src={thumbnail}
 			alt={name ?? 'Tournament Thumbnail'}
-			loading="lazy"
-			decoding="async"
 			class="skeleton min-h-40 w-full rounded-lg object-cover object-center text-[0rem]" />
 
 		<h1

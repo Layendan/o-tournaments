@@ -30,8 +30,6 @@
 	<img
 		src={data.tournament.thumbnail}
 		alt={data.tournament.name}
-		loading="lazy"
-		decoding="async"
 		class="skeleton w-full rounded-lg" />
 
 	<h1
