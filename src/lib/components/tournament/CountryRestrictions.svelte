@@ -8,7 +8,10 @@
 	let {
 		tournament,
 		displayTitle = true
-	}: { tournament: InferSelectModel<typeof tournaments>; displayTitle?: boolean } = $props();
+	}: {
+		tournament: Pick<InferSelectModel<typeof tournaments>, 'countryRestriction'>;
+		displayTitle?: boolean;
+	} = $props();
 </script>
 
 {#if tournament.countryRestriction?.length}

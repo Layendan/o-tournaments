@@ -10,13 +10,13 @@ import { createInsertSchema } from 'drizzle-zod';
 export const POST: RequestHandler = async ({ request, locals }) => {
 	const session = await locals.auth();
 	if (!session?.profile) {
-		return error(401, 'Unauthorized');
+		throw error(401, 'Unauthorized');
 	}
 
 	const requestBody = await request.json();
 
 	if (!requestBody) {
-		return error(400, 'Invalid request body');
+		throw error(400, 'Invalid request body');
 	}
 
 	// Convert fields to the expected types
@@ -34,7 +34,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 	if (!parsedTournamentRes.success) {
 		console.error('Validation Error:', parsedTournamentRes.error.flatten());
-		return error(400, {
+		throw error(400, {
 			message: 'Invalid tournament data',
 			details: parsedTournamentRes.error.flatten()
 		});

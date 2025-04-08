@@ -6,7 +6,12 @@
 	import { faComments, faTable } from '@fortawesome/free-solid-svg-icons';
 	import Fa from 'svelte-fa';
 
-	let { tournament }: { tournament: InferSelectModel<typeof tournaments> } = $props();
+	type TTournament = Pick<
+		InferSelectModel<typeof tournaments>,
+		'forumLink' | 'sheetLink' | 'discordLink' | 'twitchLink' | 'youtubeLink'
+	>;
+
+	let { tournament }: { tournament: TTournament } = $props();
 </script>
 
 {#if tournament.forumLink || tournament.sheetLink || tournament.discordLink || tournament.twitchLink || tournament.youtubeLink}

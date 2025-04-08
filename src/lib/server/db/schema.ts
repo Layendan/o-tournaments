@@ -55,8 +55,8 @@ export const tournaments = pgTable('tournaments', {
 	name: varchar('name', { length: 100 }).notNull(),
 	startDate: timestamp('start_date').notNull(),
 	endDate: timestamp('end_date').notNull(),
-	shortDescription: varchar('short_description', { length: 255 }).notNull(), // Short description for the tournament
-	thumbnail: varchar('thumbnail', { length: 511 }).notNull(), // URL to the thumbnail image
+	shortDescription: varchar('short_description', { length: 256 }).notNull(), // Short description for the tournament
+	thumbnail: varchar('thumbnail', { length: 512 }).notNull(), // URL to the thumbnail image
 	description: jsonb('description').$type<TournamentDescription[]>(), // JSON array of {sectionTitle, sectionDescription, sectionImage}
 	registrationDeadline: timestamp('registration_deadline').notNull(),
 	minRank: integer('min_rank'),
@@ -68,11 +68,11 @@ export const tournaments = pgTable('tournaments', {
 	teamsCount: integer('teams_count'),
 	bracketType: bracketTypeEnum('bracket_type').notNull(),
 	isBadged: boolean('is_badged').default(false),
-	discordLink: varchar('discord_link', { length: 255 }),
-	sheetLink: varchar('sheet_link', { length: 255 }),
-	forumLink: varchar('forum_link', { length: 255 }),
-	youtubeLink: varchar('youtube_link', { length: 255 }),
-	twitchLink: varchar('twitch_link', { length: 255 }),
+	discordLink: varchar('discord_link', { length: 256 }),
+	sheetLink: varchar('sheet_link', { length: 256 }),
+	forumLink: varchar('forum_link', { length: 256 }),
+	youtubeLink: varchar('youtube_link', { length: 256 }),
+	twitchLink: varchar('twitch_link', { length: 256 }),
 	createdAt: timestamp('created_at').defaultNow(),
 	updatedAt: timestamp('updated_at').defaultNow()
 });
@@ -98,7 +98,7 @@ export const teams = pgTable('teams', {
 		.notNull(),
 	tournamentId: integer('tournament_id').references(() => tournaments.id),
 	createdAt: timestamp('created_at').defaultNow(),
-	logo: varchar('logo', { length: 255 }),
+	logo: varchar('logo', { length: 256 }),
 	isActive: boolean('is_active').default(true)
 });
 
@@ -127,8 +127,8 @@ export const stages = pgTable('stages', {
 // Maps
 export const maps = pgTable('maps', {
 	mapId: integer('map_id').primaryKey(), // osu! beatmap ID
-	mapName: varchar('map_name', { length: 255 }).notNull(),
-	artist: varchar('artist', { length: 255 }),
+	mapName: varchar('map_name', { length: 256 }).notNull(),
+	artist: varchar('artist', { length: 256 }),
 	difficulty: varchar('difficulty', { length: 100 }),
 	starRating: numeric('star_rating', { precision: 3, scale: 2 }),
 	category: mapCategoryEnum('category').notNull(),
@@ -160,8 +160,8 @@ export const matches = pgTable('matches', {
 	winnerId: integer('winner_id').references(() => teams.id),
 	scoreSummary: varchar('score_summary', { length: 20 }),
 	isStreamed: boolean('is_streamed').default(false),
-	streamLink: varchar('stream_link', { length: 255 }),
-	vodLink: varchar('vod_link', { length: 255 }),
+	streamLink: varchar('stream_link', { length: 256 }),
+	vodLink: varchar('vod_link', { length: 256 }),
 	selfRef: boolean('self_ref').default(false)
 });
 
@@ -184,7 +184,7 @@ export const matchDetails = pgTable('match_details', {
 export const staff = pgTable('staff', {
 	id: serial('id').primaryKey(),
 	username: varchar('username', { length: 50 }).notNull(),
-	profilePicture: varchar('profile_picture', { length: 255 }).notNull(),
+	profilePicture: varchar('profile_picture', { length: 256 }).notNull(),
 	osuId: integer('osu_id').notNull(),
 	role: staffRoleEnum('role').notNull(),
 	country: varchar('country', { length: 2 }).notNull().$type<TCountryCode>(),

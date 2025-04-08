@@ -17,13 +17,13 @@ export const actions: Actions = {
 		const session = await locals.auth();
 
 		if (!session) {
-			return fail(401, { message: 'Unauthorized' });
+			throw fail(401, { message: 'Unauthorized' });
 		}
 
 		const requestBody = await request.text();
 
 		if (!requestBody) {
-			return fail(400, { message: 'Invalid request body' });
+			throw fail(400, { message: 'Invalid request body' });
 		}
 
 		// Parse the URL-encoded request body
@@ -54,12 +54,12 @@ export const actions: Actions = {
 		if (!response.ok) {
 			const errorData = await response.json();
 			console.error('Error creating tournament:', errorData);
-			return fail(response.status, errorData);
+			throw fail(response.status, errorData);
 		}
 
 		const tournament: { id: number } = await response.json();
 		if (!tournament) {
-			return fail(500, { message: 'Failed to create tournament' });
+			throw fail(500, { message: 'Failed to create tournament' });
 		}
 
 		return redirect(303, `/t/${tournament.id}`);

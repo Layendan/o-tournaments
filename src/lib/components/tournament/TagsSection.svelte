@@ -2,7 +2,20 @@
 	import type { tournaments } from '$lib/server/db/schema';
 	import type { InferSelectModel } from 'drizzle-orm';
 
-	let { tournament }: { tournament: InferSelectModel<typeof tournaments> } = $props();
+	type TTournament = Pick<
+		InferSelectModel<typeof tournaments>,
+		| 'bracketType'
+		| 'format'
+		| 'teamSize'
+		| 'teamsCount'
+		| 'registrationDeadline'
+		| 'startDate'
+		| 'endDate'
+		| 'minRank'
+		| 'maxRank'
+	>;
+
+	let { tournament }: { tournament: TTournament } = $props();
 </script>
 
 <span class="flex flex-wrap gap-1">

@@ -6,7 +6,7 @@ export const load: PageServerLoad = async ({ parent }) => {
 	const data = await parent();
 
 	if (!data.session) {
-		error(401, 'Unauthorized');
+		throw error(401, 'Unauthorized');
 	}
 
 	return data;

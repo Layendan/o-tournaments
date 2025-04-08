@@ -3,8 +3,8 @@
 	import type { TCountryCode } from 'countries-list';
 	import type { InferSelectModel } from 'drizzle-orm';
 
-	import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
 	import { getJson } from '$lib';
+	import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
 	import Fa from 'svelte-fa';
 	import Listing from './Listing.svelte';
 	import ListingSkeleton from './ListingSkeleton.svelte';
