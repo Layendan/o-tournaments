@@ -5,10 +5,12 @@
 	import {
 		faBookBookmark,
 		faChartLine,
+		faClock,
 		faCog,
 		faMagnifyingGlass,
 		faPlus,
 		faRightFromBracket,
+		faStopwatch,
 		faUser
 	} from '@fortawesome/free-solid-svg-icons';
 	import Fa from 'svelte-fa';
@@ -66,6 +68,11 @@
 						<li>
 							<a href="/participating"><Fa icon={faChartLine} /> Participating Tournaments </a>
 						</li>
+
+						<div class="divider my-0"></div>
+
+						<li><a href="/recent"><Fa icon={faClock} /> Recent Tournaments </a></li>
+						<li><a href="/ongoing"><Fa icon={faStopwatch} /> Ongoing Tournaments </a></li>
 
 						<div class="divider my-0"></div>
 
