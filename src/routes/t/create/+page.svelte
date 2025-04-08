@@ -371,7 +371,8 @@
 
 	<div class="divider"></div>
 
-	<fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-full grow border p-4">
+	<fieldset
+		class="fieldset bg-base-200 border-base-300 rounded-box w-full grow gap-4 border p-4 text-base">
 		<legend class="fieldset-legend text-lg md:text-2xl">Preview</legend>
 
 		<img
@@ -379,10 +380,10 @@
 			alt={name ?? 'Tournament Thumbnail'}
 			loading="lazy"
 			decoding="async"
-			class="skeleton min-h-40 w-full rounded-lg text-[0rem]" />
+			class="skeleton min-h-40 w-full rounded-lg object-cover object-center text-[0rem]" />
 
 		<h1
-			class="bg-base-200/80 flex items-center justify-center rounded-lg p-3 text-3xl font-bold md:text-5xl">
+			class="bg-base-300 flex items-center justify-center rounded-lg p-3 text-3xl font-bold md:text-5xl">
 			{name ?? 'Tournament Name'}
 			{#if isBadged}
 				<!-- mt-1 to make it look better with capitalized text -->
