@@ -30,7 +30,7 @@
 		"@sveltejs/kit": "^2.20.4",
 		"@sveltejs/vite-plugin-svelte": "^5.0.0",
 		"@tailwindcss/vite": "^4.0.0",
-		"@types/node": "^22.13.14",
+		"@types/node": "^22.14.0",
 		"@types/nprogress": "^0.2.3",
 		"@types/pg": "^8.11.11",
 		"daisyui": "^5.0.17",
