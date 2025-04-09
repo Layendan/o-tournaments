@@ -42,7 +42,7 @@
 </div>
 <a
 	href="/t/{tournament.id}"
-	class="card bg-base-100 group h-full shadow-sm md:max-w-72 lg:max-w-96"
+	class="card bg-base-100 group h-full shadow-sm md:w-72 lg:w-96"
 	in:fade|global={{ duration: 200 }}>
 	<figure>
 		<img
