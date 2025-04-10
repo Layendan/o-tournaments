@@ -62,6 +62,7 @@
 
 	<div class="divider md:hidden"></div>
 
+	<!-- Weird top margin, but it looks better and works, don't question it -->
 	<div class="mt-4.5 flex flex-1 flex-col gap-4">
 		{#if data.session}
 			<a href="/my-tournaments" class="md:btn btn-info btn-outline hidden">
