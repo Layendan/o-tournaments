@@ -14,3 +14,8 @@ updates:
         dependency-type: 'production'
       development-dependencies:
         dependency-type: 'development'
+
+  - package-ecosystem: 'docker'
+    directory: '/' # Location of package manifests
+    schedule:
+      interval: 'weekly'
