@@ -13,8 +13,9 @@
 		title,
 		tournamentResponse,
 		profile,
-		skeletonSize = 6,
-		href
+		skeletonSize = 4,
+		href,
+		fullPageTooltip = true
 	}: {
 		title: string;
 		tournamentResponse: Promise<Response>;
@@ -25,12 +26,13 @@
 		};
 		skeletonSize?: number;
 		href?: string;
+		fullPageTooltip?: boolean;
 	} = $props();
 </script>
 
 <div class="bg-base-200/80 my-4 w-full rounded-lg p-6 shadow-md">
-	<span class="mb-6 flex items-end gap-4">
-		<h2 class="text-2xl font-bold md:text-3xl lg:text-5xl">{title}</h2>
+	<span class="mb-6 flex items-center justify-between gap-4">
+		<h2 class="text-2xl font-bold sm:text-3xl lg:text-5xl">{title}</h2>
 		{#if href}
 			<a {href} class="btn btn-primary btn-outline">
 				See all
@@ -40,24 +42,25 @@
 		{/if}
 	</span>
 	{#await getJson<InferSelectModel<typeof tournaments>[]>(tournamentResponse)}
-		<ul
-			class="grid grid-cols-1 gap-4 gap-x-2 md:grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(24rem,1fr))]">
+		<ul class="grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(18rem,1fr))]">
 			{#each new Array(skeletonSize) as _, i (i)}
-				<li class="mx-auto w-full md:w-auto">
+				<li class="w-full">
 					<ListingSkeleton />
 				</li>
 			{/each}
 		</ul>
 	{:then tournaments}
-		<ul
-			class="grid grid-cols-1 gap-4 gap-x-2 md:grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(24rem,1fr))]">
+		<ul class="grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(18rem,1fr))]">
 			{#each tournaments as tournament (tournament.id)}
 				<li
-					class="tooltip max-2xl:even:tooltip-left max-2xl:odd:tooltip-right 2xl:nth-[3n]:tooltip-left 2xl:not-nth-[3n]:tooltip-right mx-auto">
+					class="sm:tooltip w-full
+					{fullPageTooltip
+						? 'sm:even:tooltip-left sm:odd:tooltip-right lg:nth-[3n]:tooltip-left lg:not-nth-[3n]:tooltip-right xl:nth-[4n]:tooltip-left xl:not-nth-[4n]:tooltip-right'
+						: 'max-md:even:tooltip-left max-md:odd:tooltip-right md:tooltip-right'}">
 					<Listing {tournament} {profile} />
 				</li>
 			{:else}
-				<p class="ml-4">No tournaments found.</p>
+				<li class="ml-4">No tournaments found.</li>
 			{/each}
 		</ul>
 	{:catch error}

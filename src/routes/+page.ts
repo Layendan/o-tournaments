@@ -3,10 +3,10 @@ import type { PageLoad } from './$types';
 export const load: PageLoad = async ({ data, fetch }) => {
 	return {
 		session: data.session,
-		recentTournaments: fetch('/api/recent-tournaments?perPage=6'),
-		recentlyStartedTournaments: fetch('/api/recently-started?perPage=6'),
+		recentTournaments: fetch('/api/recent-tournaments?perPage=10'),
+		recentlyStartedTournaments: fetch('/api/recently-started?perPage=4'),
 		participatingTournaments: data.session
-			? fetch('/api/participating-tournaments?perPage=6')
+			? fetch('/api/participating-tournaments?perPage=4')
 			: null
 	};
 };

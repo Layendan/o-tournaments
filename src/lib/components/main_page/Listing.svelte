@@ -23,7 +23,7 @@
 	} = $props();
 </script>
 
-<div class="tooltip-content hidden flex-col gap-2 p-4 md:flex">
+<div class="tooltip-content hidden flex-col gap-2! p-4! sm:flex">
 	<img
 		src={tournament.thumbnail}
 		alt={tournament.name}
@@ -42,7 +42,7 @@
 </div>
 <a
 	href="/t/{tournament.id}"
-	class="card bg-base-100 group h-full shadow-sm md:w-72 lg:w-96"
+	class="card bg-base-100 group h-full w-full shadow-sm sm:min-w-72"
 	in:fade|global={{ duration: 200 }}>
 	<figure>
 		<img
@@ -59,7 +59,7 @@
 				</span>
 			{/if}
 		</h2>
-		<p>
+		<p class="opacity-60">
 			{tournament.shortDescription}
 		</p>
 	</div>

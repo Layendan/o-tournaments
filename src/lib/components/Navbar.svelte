@@ -77,7 +77,7 @@
 						<div class="divider my-0"></div>
 
 						<li><a href="/settings"> <Fa icon={faCog} />Settings </a></li>
-						<SignOut className="[&>button]:w-full">
+						<SignOut className="[&>button]:w-full text-error">
 							<li slot="submitButton">
 								<div class="inline-flex"><Fa icon={faRightFromBracket} /> Sign Out</div>
 							</li>
