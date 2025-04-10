@@ -55,7 +55,7 @@
 				<li
 					class="sm:tooltip w-full
 					{fullPageTooltip
-						? 'sm:even:tooltip-left sm:odd:tooltip-right lg:nth-[3n]:tooltip-left lg:not-nth-[3n]:tooltip-right xl:nth-[4n]:tooltip-left xl:not-nth-[4n]:tooltip-right'
+						? 'sm:even:tooltip-left sm:odd:tooltip-right lg:nth-[3n]:tooltip-left lg:not-nth-[3n]:tooltip-right 2xl:nth-[4n]:tooltip-left 2xl:not-nth-[4n]:tooltip-right'
 						: 'max-md:even:tooltip-left max-md:odd:tooltip-right md:tooltip-right'}">
 					<Listing {tournament} {profile} />
 				</li>
