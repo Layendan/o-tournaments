@@ -98,7 +98,7 @@
 			{:then tournaments}
 				{#each tournaments as tournament, i (tournament.id)}
 					<li class="tooltip tooltip-top md:tooltip-left">
-						<div class="tooltip-content z-50 flex flex-col gap-2 p-4">
+						<div class="tooltip-content flex flex-col gap-2 p-4">
 							<img
 								src={tournament.thumbnail}
 								alt={tournament.name}

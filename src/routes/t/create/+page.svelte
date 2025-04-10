@@ -2,14 +2,18 @@
 	import type { tournaments } from '$lib/server/db/schema';
 	import type { TCountryCode } from 'countries-list';
 	import type { InferSelectModel } from 'drizzle-orm';
+	import type { PageProps } from './$types';
 
 	import { getFlagPath } from '$lib';
 	import CountryRestrictions from '$lib/components/tournament/CountryRestrictions.svelte';
 	import LinkSection from '$lib/components/tournament/LinkSection.svelte';
 	import TagsSection from '$lib/components/tournament/TagsSection.svelte';
-	import { faHeartCircleCheck, faX } from '@fortawesome/free-solid-svg-icons';
+	import { faCircleXmark, faHeartCircleCheck, faXmark } from '@fortawesome/free-solid-svg-icons';
+	import { enhance } from '$app/forms';
 	import { getCountryData, getCountryDataList } from 'countries-list';
 	import Fa from 'svelte-fa';
+
+	let { form }: PageProps = $props();
 
 	let name: string | undefined = $state(undefined);
 	let shortDescription: string | undefined = $state(undefined);
@@ -86,7 +90,7 @@
 
 <div class="divider"></div>
 
-<form method="POST" class="flex flex-col gap-4">
+<form method="POST" class="flex flex-col gap-4" use:enhance>
 	<div class="flex w-full gap-4 not-md:flex-col">
 		<fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-full grow border p-4">
 			<legend class="fieldset-legend text-lg whitespace-nowrap md:text-2xl">
@@ -313,7 +317,7 @@
 								class="link"
 								onclick={() =>
 									(countryRestrictions = countryRestrictions.filter((c) => c !== country))}>
-								<Fa icon={faX} class="size-1.5" />
+								<Fa icon={faXmark} class="size-4" />
 							</button>
 						</span>
 					{/each}
@@ -435,6 +439,13 @@
 
 		<p>{shortDescription}</p>
 	</fieldset>
+
+	{#if form?.message}
+		<div role="alert" class="alert alert-error alert-soft mt-4">
+			<Fa icon={faCircleXmark} class="size-4" />
+			<span>{form.message}</span>
+		</div>
+	{/if}
 
 	<button type="submit" class="btn btn-primary mt-4">Create Tournament</button>
 </form>

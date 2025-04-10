@@ -1,7 +1,6 @@
 import type { Actions } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 
-import { parse } from 'querystring';
 import { error, fail, redirect } from '@sveltejs/kit';
 
 export const load: PageServerLoad = async ({ parent }) => {
@@ -17,49 +16,49 @@ export const actions: Actions = {
 		const session = await locals.auth();
 
 		if (!session) {
-			throw fail(401, { message: 'Unauthorized' });
+			return fail(401, { message: 'Unauthorized' });
 		}
 
-		const requestBody = await request.text();
+		const formData = await request.formData();
 
-		if (!requestBody) {
-			throw fail(400, { message: 'Invalid request body' });
+		if (!formData) {
+			return fail(400, { message: 'Invalid request body' });
 		}
 
-		// Parse the URL-encoded request body
-		const parsedBody = parse(requestBody);
+		formData.delete('countryRestrictionsVisible');
 
-		// Convert fields to the expected types
 		const transformedBody = {
-			...parsedBody,
-			isBadged: parsedBody.isBadged ? (parsedBody.isBadged as string) === 'true' : false,
-			startDate: parsedBody.startDate ? new Date(parsedBody.startDate as string) : undefined,
-			endDate: parsedBody.endDate ? new Date(parsedBody.endDate as string) : undefined,
-			registrationDeadline: parsedBody.registrationDeadline
-				? new Date(parsedBody.registrationDeadline as string)
+			...Object.fromEntries(formData.entries()),
+			isBadged: !!formData.get('isBadged'),
+			minRank: formData.get('minRank') ? parseInt(formData.get('minRank') as string) : undefined,
+			maxRank: formData.get('maxRank') ? parseInt(formData.get('maxRank') as string) : undefined,
+			graceRank: formData.get('graceRank')
+				? parseInt(formData.get('graceRank') as string)
 				: undefined,
-			minRank: parsedBody.minRank ? parseInt(parsedBody.minRank as string) : undefined,
-			maxRank: parsedBody.maxRank ? parseInt(parsedBody.maxRank as string) : undefined,
-			graceRank: parsedBody.graceRank ? parseInt(parsedBody.graceRank as string) : undefined,
-			format: parsedBody.format ? parseInt(parsedBody.format as string) : undefined,
-			teamSize: parsedBody.teamSize ? parseInt(parsedBody.teamSize as string) : undefined,
-			teamsCount: parsedBody.teamsCount ? parseInt(parsedBody.teamsCount as string) : undefined
+			format: formData.get('format') ? parseInt(formData.get('format') as string) : undefined,
+			teamSize: formData.get('teamSize') ? parseInt(formData.get('teamSize') as string) : undefined,
+			teamsCount: formData.get('teamsCount')
+				? parseInt(formData.get('teamsCount') as string)
+				: undefined
 		};
 
 		const response = await fetch('/api/tournament', {
 			method: 'POST',
-			body: JSON.stringify(transformedBody)
+			body: JSON.stringify(transformedBody),
+			headers: {
+				'Content-Type': 'application/json'
+			}
 		});
 
 		if (!response.ok) {
 			const errorData = await response.json();
 			console.error('Error creating tournament:', errorData);
-			throw fail(response.status, errorData);
+			return fail(response.status, errorData);
 		}
 
 		const tournament: { id: number } = await response.json();
 		if (!tournament) {
-			throw fail(500, { message: 'Failed to create tournament' });
+			return fail(500, { message: 'Failed to create tournament' });
 		}
 
 		return redirect(303, `/t/${tournament.id}`);
