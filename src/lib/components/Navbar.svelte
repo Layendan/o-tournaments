@@ -32,6 +32,12 @@
 					</a>
 				</div>
 			{/if}
+			<a href="/recent" class="md:btn btn-ghost btn-sm text-base-content hidden normal-case">
+				Recent
+			</a>
+			<a href="/ongoing" class="md:btn btn-ghost btn-sm text-base-content hidden normal-case">
+				Ongoing
+			</a>
 		</div>
 		<div class="flex gap-2">
 			<label class="sm:input input-bordered hidden md:w-auto">

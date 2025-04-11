@@ -12,17 +12,17 @@ export const actions: Actions = {
 		const session = locals.auth();
 
 		if (!params.tournament) {
-			throw fail(400, { message: 'Invalid tournament ID' });
+			return fail(400, { message: 'Invalid tournament ID' });
 		}
 
 		const tournamentId = parseInt(params.tournament);
 		if (isNaN(tournamentId)) {
-			throw fail(400, { message: 'Invalid tournament ID' });
+			return fail(400, { message: 'Invalid tournament ID' });
 		}
 
 		const userId = (await session)?.profile?.id;
 		if (!userId) {
-			throw fail(401, { message: 'Unauthorized' });
+			return fail(401, { message: 'Unauthorized' });
 		}
 
 		const response = await fetch(`/api/tournament/${tournamentId}`, {
@@ -30,7 +30,7 @@ export const actions: Actions = {
 		});
 
 		if (!response.ok) {
-			throw fail(response.status, { message: await response.text() });
+			return fail(response.status, { message: await response.text() });
 		}
 
 		return redirect(303, '/');
