@@ -4,7 +4,7 @@ import type { PageLoad } from './$types';
 
 import { error } from '@sveltejs/kit';
 
-export const load: PageLoad = async ({ data, fetch, params }) => {
+export const load: PageLoad = async ({ fetch, params }) => {
 	const tournamentRes = await fetch(`/api/tournament/${params.tournament}`);
 
 	if (!tournamentRes.ok) {
@@ -16,7 +16,6 @@ export const load: PageLoad = async ({ data, fetch, params }) => {
 	} = await tournamentRes.json();
 
 	return {
-		session: data.session,
 		tournament: tournamentJson
 	};
 };

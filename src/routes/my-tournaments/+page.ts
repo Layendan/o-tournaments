@@ -2,9 +2,8 @@ import type { tournaments } from '$lib/server/db/schema';
 import type { InferSelectModel } from 'drizzle-orm';
 import type { PageLoad } from './$types';
 
-export const load: PageLoad = async ({ data, fetch }) => {
+export const load: PageLoad = async ({ fetch }) => {
 	return {
-		session: data.session,
 		recentTournaments: await new Promise<InferSelectModel<typeof tournaments>[]>(
 			(resolve, reject) => {
 				fetch('/api/user-tournaments?perPage=24')
