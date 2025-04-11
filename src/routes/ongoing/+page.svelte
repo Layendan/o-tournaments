@@ -30,4 +30,4 @@
 	title="Ongoing Tournaments"
 	tournamentResponse={data.recentTournaments}
 	profile={data.session?.profile}
-	skeletonSize={10} />
+	skeletonSize={24} />
