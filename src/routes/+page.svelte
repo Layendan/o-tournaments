@@ -11,7 +11,9 @@
 	import {
 		faAngleRight,
 		faBookBookmark,
-		faHeartCircleCheck
+		faGlobe,
+		faHeartCircleCheck,
+		faUser
 	} from '@fortawesome/free-solid-svg-icons';
 	import Fa from 'svelte-fa';
 	import { fade } from 'svelte/transition';
@@ -64,12 +66,35 @@
 
 	<!-- Weird top margin, but it looks better and works, don't question it -->
 	<div class="mt-4.5 flex flex-1 flex-col gap-4">
+		<div class="md:stats md:stats-vertical bg-base-200/80 hidden w-full rounded-lg shadow">
+			<div class="stat">
+				<div class="stat-figure text-primary">
+					<Fa icon={faGlobe} class="text-3xl" />
+				</div>
+				<div class="stat-title">Tournaments</div>
+				<div class="stat-value text-primary">
+					{data.tournamentCount.toLocaleString([], { notation: 'compact' })}
+				</div>
+			</div>
+
+			<div class="stat">
+				<div class="stat-figure text-primary">
+					<Fa icon={faUser} class="text-3xl" />
+				</div>
+				<div class="stat-title">Players</div>
+				<div class="stat-value text-primary">
+					{data.participantCount.toLocaleString([], { notation: 'compact' })}
+				</div>
+			</div>
+		</div>
+
 		{#if data.session}
 			<a href="/my-tournaments" class="md:btn btn-info btn-outline hidden">
 				<Fa icon={faBookBookmark} class="mt-0.5" />
 				Your Tournaments
 			</a>
 		{/if}
+
 		<ul class="list bg-base-200/80 rounded-box pt-2 shadow-md">
 			<li class="p-4 pb-0 text-lg font-bold tracking-wide">Recent Tournaments</li>
 			<li class="p-4 py-2">
