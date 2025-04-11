@@ -22,10 +22,12 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	// Convert fields to the expected types
 	const transformedBody = {
 		...requestBody,
-		startDate: requestBody.startDate ? new Date(requestBody.startDate) : undefined,
-		endDate: requestBody.endDate ? new Date(requestBody.endDate) : undefined,
+		startDate: requestBody.startDate
+			? new Date(Date.parse(requestBody.startDate + 'Z'))
+			: undefined,
+		endDate: requestBody.endDate ? new Date(Date.parse(requestBody.endDate + 'Z')) : undefined,
 		registrationDeadline: requestBody.registrationDeadline
-			? new Date(requestBody.registrationDeadline)
+			? new Date(Date.parse(requestBody.registrationDeadline + 'Z'))
 			: undefined
 	};
 
@@ -42,12 +44,13 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 	const profile = session.profile as OsuProfile;
 
+	const date = new Date();
 	const [dbTournament] = await db
 		.insert(tournaments)
 		.values({
 			...parsedTournamentRes.data,
-			createdAt: new Date(),
-			updatedAt: new Date()
+			createdAt: date,
+			updatedAt: date
 		})
 		.returning();
 

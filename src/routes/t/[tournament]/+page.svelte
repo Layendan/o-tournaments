@@ -5,10 +5,15 @@
 	import ElegibilityBanner from '$lib/components/tournament/ElegibilityBanner.svelte';
 	import LinkSection from '$lib/components/tournament/LinkSection.svelte';
 	import TagsSection from '$lib/components/tournament/TagsSection.svelte';
-	import { faExternalLink, faHeartCircleCheck } from '@fortawesome/free-solid-svg-icons';
+	import {
+		faCircleXmark,
+		faExternalLink,
+		faHeartCircleCheck
+	} from '@fortawesome/free-solid-svg-icons';
+	import { enhance } from '$app/forms';
 	import Fa from 'svelte-fa';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 </script>
 
 <svelte:head>
@@ -47,6 +52,12 @@
 		<fieldset
 			class="fieldset bg-base-200/80 border-base-300 rounded-box grid-cols-2 gap-4 border p-4">
 			<legend class="fieldset-legend">Admin Panel</legend>
+			{#if form?.message}
+				<div class="alert alert-error col-span-2 shadow-lg">
+					<Fa icon={faCircleXmark} />
+					<span>{form.message}</span>
+				</div>
+			{/if}
 			<form method="POST" action="?/edit" class="w-full">
 				<button type="submit" class="btn btn-warning w-full"> Edit </button>
 			</form>
@@ -62,7 +73,8 @@
 					) {
 						e.preventDefault();
 					}
-				}}>
+				}}
+				use:enhance>
 				<button type="submit" class="btn btn-error w-full"> Delete </button>
 			</form>
 		</fieldset>
