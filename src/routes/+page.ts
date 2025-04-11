@@ -1,3 +1,5 @@
+import type { tournaments } from '$lib/server/db/schema';
+import type { InferSelectModel } from 'drizzle-orm';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ data, fetch }) => {
@@ -5,10 +7,30 @@ export const load: PageLoad = async ({ data, fetch }) => {
 		session: data.session,
 		tournamentCount: data.tournamentCount,
 		participantCount: data.participantCount,
-		recentTournaments: fetch('/api/recent-tournaments?perPage=10'),
-		recentlyStartedTournaments: fetch('/api/recently-started?perPage=4'),
+		// Remove awaits to make it client-side
+		recentTournaments: await new Promise<InferSelectModel<typeof tournaments>[]>(
+			(resolve, reject) => {
+				fetch('/api/recent-tournaments?perPage=10')
+					.then((res) => res.json())
+					.then((data) => resolve(data))
+					.catch((err) => reject(err));
+			}
+		),
+		recentlyStartedTournaments: await new Promise<InferSelectModel<typeof tournaments>[]>(
+			(resolve, reject) => {
+				fetch('/api/recently-started?perPage=4')
+					.then((res) => res.json())
+					.then((data) => resolve(data))
+					.catch((err) => reject(err));
+			}
+		),
 		participatingTournaments: data.session
-			? fetch('/api/participating-tournaments?perPage=4')
+			? await new Promise<InferSelectModel<typeof tournaments>[]>((resolve, reject) => {
+					fetch('/api/participating-tournaments?perPage=4')
+						.then((res) => res.json())
+						.then((data) => resolve(data))
+						.catch((err) => reject(err));
+				})
 			: null
 	};
 };

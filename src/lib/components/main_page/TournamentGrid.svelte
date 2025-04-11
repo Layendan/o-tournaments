@@ -3,11 +3,12 @@
 	import type { TCountryCode } from 'countries-list';
 	import type { InferSelectModel } from 'drizzle-orm';
 
-	import { getJson } from '$lib';
 	import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
 	import Fa from 'svelte-fa';
 	import Listing from './Listing.svelte';
 	import ListingSkeleton from './ListingSkeleton.svelte';
+
+	type TTournaments = InferSelectModel<typeof tournaments>[];
 
 	let {
 		title,
@@ -18,7 +19,7 @@
 		fullPageTooltip = true
 	}: {
 		title: string;
-		tournamentResponse: Promise<Response>;
+		tournamentResponse: TTournaments | Promise<TTournaments>;
 		profile?: {
 			global_rank: number;
 			country_code: TCountryCode;
@@ -41,7 +42,7 @@
 			</a>
 		{/if}
 	</span>
-	{#await getJson<InferSelectModel<typeof tournaments>[]>(tournamentResponse)}
+	{#await tournamentResponse}
 		<ul class="grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(18rem,1fr))]">
 			{#each new Array(skeletonSize) as _, i (i)}
 				<li class="w-full">

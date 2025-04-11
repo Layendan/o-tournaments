@@ -1,9 +1,6 @@
 <script lang="ts">
-	import type { tournaments } from '$lib/server/db/schema';
-	import type { InferSelectModel } from 'drizzle-orm';
 	import type { PageProps } from './$types';
 
-	import { getJson } from '$lib';
 	import TournamentGrid from '$lib/components/main_page/TournamentGrid.svelte';
 	import CountryRestrictions from '$lib/components/tournament/CountryRestrictions.svelte';
 	import ElegibilityBanner from '$lib/components/tournament/ElegibilityBanner.svelte';
@@ -64,9 +61,8 @@
 
 	<div class="divider md:hidden"></div>
 
-	<!-- Weird top margin, but it looks better and works, don't question it -->
-	<div class="mt-4.5 flex flex-1 flex-col gap-4">
-		<div class="md:stats md:stats-vertical bg-base-200/80 hidden w-full rounded-lg shadow">
+	<div class="mt-4 flex flex-1 flex-col gap-4">
+		<div class="md:stats md:stats-vertical bg-base-200/80 hidden w-full rounded-lg shadow-md">
 			<div class="stat">
 				<div class="stat-figure text-primary">
 					<Fa icon={faGlobe} class="text-3xl" />
@@ -104,7 +100,7 @@
 					<Fa icon={faAngleRight} class="mt-0.5" />
 				</a>
 			</li>
-			{#await getJson<InferSelectModel<typeof tournaments>[]>(data.recentTournaments)}
+			{#await data.recentTournaments}
 				{#each new Array(10) as _, i (i)}
 					<li class="list-row" in:fade|global={{ duration: 200 }}>
 						<div
