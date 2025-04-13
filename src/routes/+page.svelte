@@ -40,7 +40,7 @@
 
 <div class="gap-4 not-md:block md:flex">
 	<div class="flex-2">
-		{#if data.session && data.participatingTournaments}
+		{#if data.session && data.participatingTournaments && data.participatingTournaments.length > 0}
 			<TournamentGrid
 				title="Participating Tournaments"
 				tournamentResponse={data.participatingTournaments}
@@ -50,6 +50,15 @@
 
 			<div class="divider"></div>
 		{/if}
+
+		<TournamentGrid
+			title="Upcoming Tournaments"
+			tournamentResponse={data.upcomingTournaments}
+			profile={data.session?.profile}
+			href="/upcoming"
+			fullPageTooltip={false} />
+
+		<div class="divider"></div>
 
 		<TournamentGrid
 			title="Ongoing Tournaments"

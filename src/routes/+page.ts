@@ -19,6 +19,14 @@ export const load: PageLoad = async ({ data, fetch, parent }) => {
 				.catch((err) => reject(err));
 		}
 	);
+	const upcomingTournaments = await new Promise<InferSelectModel<typeof tournaments>[]>(
+		(resolve, reject) => {
+			fetch('/api/upcoming-tournaments?perPage=4')
+				.then((res) => res.json())
+				.then((data) => resolve(data))
+				.catch((err) => reject(err));
+		}
+	);
 	const session = (await parent()).session;
 	const participatingTournaments = session
 		? await new Promise<InferSelectModel<typeof tournaments>[]>((resolve, reject) => {
@@ -32,9 +40,9 @@ export const load: PageLoad = async ({ data, fetch, parent }) => {
 	return {
 		tournamentCount: data.tournamentCount,
 		participantCount: data.participantCount,
-		// Remove awaits to make it client-side
 		recentTournaments,
 		recentlyStartedTournaments,
+		upcomingTournaments,
 		participatingTournaments
 	};
 };
