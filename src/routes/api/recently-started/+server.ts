@@ -3,7 +3,7 @@ import type { RequestHandler } from './$types';
 import { db } from '$lib/server/db';
 import { tournaments } from '$lib/server/db/schema';
 import { error, json } from '@sveltejs/kit';
-import { and, gte, lte } from 'drizzle-orm';
+import { and, desc, gte, lte } from 'drizzle-orm';
 
 export const GET: RequestHandler = async ({ url }) => {
 	const limit = parseInt(url.searchParams.get('perPage') ?? '10');
@@ -23,7 +23,7 @@ export const GET: RequestHandler = async ({ url }) => {
 		.select()
 		.from(tournaments)
 		.where(and(lte(tournaments.startDate, now), gte(tournaments.endDate, now))) // Only include ongoing tournaments
-		.orderBy(tournaments.startDate) // Order by how recently they started
+		.orderBy(desc(tournaments.startDate)) // Order by how recently they started
 		.limit(limitVal)
 		.offset((page - 1) * limitVal);
 

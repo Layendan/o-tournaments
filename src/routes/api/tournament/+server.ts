@@ -44,15 +44,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 	const profile = session.profile as OsuProfile;
 
-	const date = new Date();
-	const [dbTournament] = await db
-		.insert(tournaments)
-		.values({
-			...parsedTournamentRes.data,
-			createdAt: date,
-			updatedAt: date
-		})
-		.returning();
+	const [dbTournament] = await db.insert(tournaments).values(parsedTournamentRes.data).returning();
 
 	await db.insert(staff).values({
 		username: profile.username,

@@ -53,8 +53,9 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
 		.from(staff)
 		.where(
 			and(
-				and(eq(staff.osuId, userId), or(eq(staff.role, 'host'), eq(staff.role, 'admin'))),
-				eq(staff.tournamentId, tournamentId)
+				eq(staff.tournamentId, tournamentId),
+				eq(staff.osuId, userId),
+				or(eq(staff.role, 'host'), eq(staff.role, 'admin'))
 			)
 		)
 		.limit(1);

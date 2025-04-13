@@ -3,7 +3,7 @@ import type { RequestHandler } from './$types';
 import { db } from '$lib/server/db';
 import { registrations, tournaments } from '$lib/server/db/schema';
 import { error, json } from '@sveltejs/kit';
-import { and, eq, gt, gte, lte, or } from 'drizzle-orm';
+import { and, eq, getTableColumns, gt, gte, lte, or } from 'drizzle-orm';
 
 export const GET: RequestHandler = async ({ locals, url }) => {
 	const session = await locals.auth();
@@ -30,7 +30,12 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 	const limitVal = Math.min(limit, 50);
 
 	const recentTournaments = await db
-		.select()
+		.select({
+			...getTableColumns(tournaments),
+			registrations: {
+				...getTableColumns(registrations)
+			}
+		})
 		.from(tournaments)
 		.innerJoin(
 			registrations,
@@ -46,14 +51,9 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 				and(lte(tournaments.startDate, now), gte(tournaments.endDate, now))
 			)
 		) // Only include tournaments that haven't started or are ongoing
-		.orderBy(tournaments.startDate) // Order by how recently they started
+		.orderBy(tournaments.startDate)
 		.limit(limitVal)
 		.offset((page - 1) * limitVal);
 
-	return json(
-		recentTournaments.map((tournament) => ({
-			...tournament,
-			registrations: tournament.registrations
-		}))
-	);
+	return json(recentTournaments);
 };

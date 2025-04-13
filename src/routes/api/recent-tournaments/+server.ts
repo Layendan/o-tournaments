@@ -3,7 +3,7 @@ import type { RequestHandler } from './$types';
 import { db } from '$lib/server/db';
 import { tournaments } from '$lib/server/db/schema';
 import { error, json } from '@sveltejs/kit';
-import { desc, sql } from 'drizzle-orm';
+import { desc } from 'drizzle-orm';
 
 export const GET: RequestHandler = async ({ url }) => {
 	const limit = parseInt(url.searchParams.get('perPage') ?? '10');
@@ -21,7 +21,7 @@ export const GET: RequestHandler = async ({ url }) => {
 	const recentTournaments = await db
 		.select()
 		.from(tournaments)
-		.orderBy(sql`${desc(tournaments.createdAt)} nulls last`)
+		.orderBy(desc(tournaments.createdAt))
 		.limit(limitVal)
 		.offset((page - 1) * limitVal);
 
