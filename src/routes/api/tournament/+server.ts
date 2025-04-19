@@ -63,9 +63,15 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			username: profile.username,
 			profilePicture: profile.avatar_url,
 			osuId: profile.id,
-			role: staffList.find((staff) => staff.userId === profile.id)!.role,
+			role: (() => {
+				const matchingStaff = staffList.find((staff) => staff.userId === profile.id);
+				if (!matchingStaff) {
+					throw error(400, `No matching staff entry found for userId: ${profile.id}`);
+				}
+				return matchingStaff.role;
+			})(),
 			country: profile.country_code as TCountryCode,
-			tournamentId: 0
+			tournamentId: -1 // For zod validation
 		};
 	});
 
