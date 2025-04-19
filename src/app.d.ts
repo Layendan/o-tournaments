@@ -1,4 +1,7 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
+
+import type { Profile } from './hooks.server';
+
 // for information about these interfaces
 declare global {
 	namespace App {

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { tournaments } from '$lib/server/db/schema';
+	import type { staff, tournaments } from '$lib/server/db/schema';
 	import type { TCountryCode } from 'countries-list';
 	import type { InferSelectModel } from 'drizzle-orm';
 	import type { PageProps } from './$types';
@@ -8,12 +8,13 @@
 	import CountryRestrictions from '$lib/components/tournament/CountryRestrictions.svelte';
 	import LinkSection from '$lib/components/tournament/LinkSection.svelte';
 	import TagsSection from '$lib/components/tournament/TagsSection.svelte';
-	import { faCircleXmark, faHeartCircleCheck, faXmark } from '@fortawesome/free-solid-svg-icons';
+	import { faAward, faCircleXmark, faXmark } from '@fortawesome/free-solid-svg-icons';
 	import { enhance } from '$app/forms';
 	import { getCountryData, getCountryDataList } from 'countries-list';
 	import Fa from 'svelte-fa';
+	import { fade } from 'svelte/transition';
 
-	let { form }: PageProps = $props();
+	let { form, data }: PageProps = $props();
 
 	let name: string | undefined = $state(undefined);
 	let shortDescription: string | undefined = $state(undefined);
@@ -48,6 +49,19 @@
 	let twitchLink: string | undefined = $state(undefined);
 	let youtubeLink: string | undefined = $state(undefined);
 
+	let osuStaffId: string | undefined = $state(undefined);
+	let osuStaffRole: InferSelectModel<typeof staff>['role'] = $state('host');
+	let staffList: { userId: number; role: InferSelectModel<typeof staff>['role'] }[] = $state(
+		data.session?.profile?.id
+			? [
+					{
+						userId: data.session.profile.id,
+						role: 'host'
+					}
+				]
+			: []
+	);
+
 	function isCountryCodeValid(code: string): boolean {
 		return !!getCountryData(code as TCountryCode).name;
 	}
@@ -61,6 +75,24 @@
 				countryRestrictions = [...countryRestrictions, countryRestrictionsInput as TCountryCode];
 			}
 			countryRestrictionsInput = '';
+		}
+	}
+
+	function addStaff() {
+		if (
+			osuStaffId &&
+			!isNaN(parseInt(osuStaffId)) &&
+			!staffList.some((s) => s.userId.toString() === osuStaffId)
+		) {
+			staffList = [
+				...staffList,
+				{
+					userId: parseInt(osuStaffId),
+					role: osuStaffRole
+				}
+			];
+			osuStaffId = '';
+			document.getElementById('userId')?.focus();
 		}
 	}
 </script>
@@ -90,7 +122,7 @@
 
 <div class="divider"></div>
 
-<form method="POST" class="flex flex-col gap-4" use:enhance>
+<form method="POST" class="flex flex-col gap-4" id="createTournament" use:enhance>
 	<div class="flex w-full gap-4 not-md:flex-col">
 		<fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-full grow border p-4">
 			<legend class="fieldset-legend text-lg whitespace-nowrap md:text-2xl">
@@ -146,7 +178,7 @@
 					bind:checked={isBadged} />
 				<span class="label-text text-end">
 					<span class="badge badge-accent badge-soft">
-						<Fa icon={faHeartCircleCheck} /> Badged
+						<Fa icon={faAward} /> Badged
 					</span>
 				</span>
 			</label>
@@ -283,7 +315,6 @@
 			<div class="join w-[clamp(3rem,20rem,100%)]">
 				<input
 					id="countryRestrictionsVisible"
-					name="countryRestrictionsVisible"
 					class="input join-item"
 					list="countryRestrictionsList"
 					type="text"
@@ -390,62 +421,172 @@
 
 	<div class="divider"></div>
 
-	<fieldset
-		class="fieldset bg-base-200 border-base-300 rounded-box w-full grow gap-4 border p-4 text-base">
-		<legend class="fieldset-legend text-lg md:text-2xl">Preview</legend>
+	<fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-full grow border p-4">
+		<legend class="fieldset-legend text-lg md:text-2xl">Add Staff</legend>
 
-		<img
-			src={thumbnail}
-			alt={name ?? 'Tournament Thumbnail'}
-			class="skeleton min-h-40 w-full rounded-lg object-cover object-center text-[0rem]" />
-
-		<h1
-			class="bg-base-300 flex items-center justify-center rounded-lg p-3 text-3xl font-bold md:text-5xl">
-			{name ?? 'Tournament Name'}
-			{#if isBadged}
-				<!-- mt-1 to make it look better with capitalized text -->
-				<span class="badge badge-soft badge-accent mt-1 ml-2 font-semibold">
-					<Fa icon={faHeartCircleCheck} /> Badged
-				</span>
-			{/if}
-		</h1>
-
-		<TagsSection
-			tournament={{
-				bracketType,
-				format: parseInt(format),
-				teamSize,
-				teamsCount: teamsCount ? parseInt(teamsCount) : null,
-				registrationDeadline: registrationDeadlineDate,
-				startDate: startDateDate,
-				endDate: endDateDate,
-				minRank: minRank ? parseInt(minRank) : null,
-				maxRank: maxRank ? parseInt(maxRank) : null
-			}} />
-
-		<CountryRestrictions
-			tournament={{
-				countryRestriction: countryRestrictions as TCountryCode[]
-			}} />
-
-		<LinkSection
-			tournament={{
-				discordLink: discordLink ?? null,
-				sheetLink: sheetLink ?? null,
-				forumLink: forumLink ?? null,
-				twitchLink: twitchLink ?? null,
-				youtubeLink: youtubeLink ?? null
-			}} />
-
-		<p>{shortDescription}</p>
-	</fieldset>
-
-	{#if form?.message}
-		<div role="alert" class="alert alert-error alert-soft mt-4">
-			<Fa icon={faCircleXmark} class="size-4" />
-			<span>{form.message}</span>
+		<label class="fieldset-label" for="userId">
+			User ID <p class="text-error">*</p>
+		</label>
+		<div class="join w-full">
+			<input
+				type="number"
+				id="userId"
+				class="input join-item w-full"
+				min="1"
+				placeholder="Enter user ID"
+				title="Enter user ID"
+				bind:value={osuStaffId}
+				onkeydown={(e) => {
+					if (e.key === 'Enter') {
+						e.preventDefault();
+						addStaff();
+					}
+				}} />
+			<select id="role" name="role" class="select join-item w-1/3" bind:value={osuStaffRole}>
+				<option value="host">Host</option>
+				<option value="admin">Admin</option>
+				<option value="referee">Referee</option>
+				<option value="mappool_selector">Mappool Selector</option>
+				<option value="streamer">Streamer</option>
+				<option value="commentator">Commentator</option>
+			</select>
+			<button type="button" class="btn btn-primary join-item" onclick={addStaff}>Add</button>
 		</div>
-	{/if}
 
-	<button type="submit" class="btn btn-primary mt-4">Create Tournament</button>
+		<ul class="list bg-base-200/80 rounded-box shadow-md">
+			{#each staffList as { userId, role }, i (userId)}
+				{#await data.getUser(userId)}
+					<li class="list-row" in:fade|global={{ duration: 200 }}>
+						<button class="btn btn-error btn-outline btn-square btn-sm my-auto" disabled>
+							<Fa icon={faXmark} class="size-4" />
+						</button>
+						<div class="grid place-items-center">
+							<div class="rounded-box skeleton aspect-square size-10"></div>
+						</div>
+						<div class="list-col-grow">
+							<div class="skeleton h-7 w-1/3"></div>
+							<input class="select select-sm capitalize" value={role} disabled />
+						</div>
+					</li>
+				{:then user}
+					<li class="list-row">
+						<button
+							type="button"
+							class="btn btn-error btn-outline btn-square btn-sm my-auto"
+							onclick={() => {
+								staffList = staffList.filter((s) => s.userId !== userId);
+							}}
+							disabled={i === 0}>
+							<Fa icon={faXmark} class="size-4" />
+						</button>
+						<div class="grid place-items-center">
+							<img
+								src={user.avatar_url}
+								class="rounded-box size-10 object-cover object-center"
+								alt={user.username}
+								in:fade|global={{ duration: 200 }} />
+						</div>
+						<div class="list-col-grow">
+							<h2
+								class="flex flex-row items-center gap-1 text-lg font-bold"
+								in:fade|global={{ duration: 200 }}>
+								{user.username}
+								<i class="text-sm font-normal">({user.id})</i>
+								<div
+									style="background-image: url({getFlagPath(user.country_code as TCountryCode)})"
+									class="aspect-[15/11] h-4 rounded-sm bg-cover bg-center bg-no-repeat">
+								</div>
+							</h2>
+							<select class="select select-sm" bind:value={staffList[i].role} disabled={i === 0}>
+								<option value="host">Host</option>
+								<option value="admin">Admin</option>
+								<option value="referee">Referee</option>
+								<option value="mappool_selector">Mappool Selector</option>
+								<option value="streamer">Streamer</option>
+								<option value="commentator">Commentator</option>
+							</select>
+						</div>
+					</li>
+				{:catch error}
+					<li class="text-error">
+						<button
+							type="button"
+							class="btn btn-error btn-outline btn-square btn-sm my-auto"
+							onclick={() => {
+								staffList = staffList.filter((s) => s.userId !== userId);
+							}}
+							disabled={i === 0}>
+							<Fa icon={faXmark} class="size-4" />
+						</button>
+						Error loading user {userId} - <i>{error.message}</i>
+					</li>
+				{/await}
+			{/each}
+		</ul>
+
+		<input type="hidden" name="staffList" value={JSON.stringify(staffList)} />
+	</fieldset>
 </form>
+
+<div class="divider"></div>
+
+<fieldset
+	class="fieldset bg-base-200 border-base-300 rounded-box w-full grow gap-4 border p-4 text-base">
+	<legend class="fieldset-legend text-lg md:text-2xl">Preview</legend>
+
+	<img
+		src={thumbnail}
+		alt={name ?? 'Tournament Thumbnail'}
+		class="skeleton min-h-40 w-full rounded-lg object-cover object-center text-[0rem]" />
+
+	<h1
+		class="bg-base-300 flex items-center justify-center rounded-lg p-3 text-3xl font-bold md:text-5xl">
+		{name ?? 'Tournament Name'}
+		{#if isBadged}
+			<!-- mt-1 to make it look better with capitalized text -->
+			<span class="badge badge-soft badge-accent mt-1 ml-2 font-semibold">
+				<Fa icon={faAward} /> Badged
+			</span>
+		{/if}
+	</h1>
+
+	<TagsSection
+		tournament={{
+			bracketType,
+			format: parseInt(format),
+			teamSize,
+			teamsCount: teamsCount ? parseInt(teamsCount) : null,
+			registrationDeadline: registrationDeadlineDate,
+			startDate: startDateDate,
+			endDate: endDateDate,
+			minRank: minRank ? parseInt(minRank) : null,
+			maxRank: maxRank ? parseInt(maxRank) : null
+		}} />
+
+	<CountryRestrictions
+		tournament={{
+			countryRestriction: countryRestrictions as TCountryCode[]
+		}} />
+
+	<LinkSection
+		tournament={{
+			discordLink: discordLink ?? null,
+			sheetLink: sheetLink ?? null,
+			forumLink: forumLink ?? null,
+			twitchLink: twitchLink ?? null,
+			youtubeLink: youtubeLink ?? null
+		}} />
+
+	<p>{shortDescription}</p>
+</fieldset>
+
+{#if form?.message}
+	<div role="alert" class="alert alert-error alert-soft mt-4">
+		<Fa icon={faCircleXmark} class="size-4" />
+		<span>{form.message}</span>
+	</div>
+{/if}
+
+<button type="submit" form="createTournament" class="btn btn-primary mt-4 w-full">
+	Create Tournament
+</button>

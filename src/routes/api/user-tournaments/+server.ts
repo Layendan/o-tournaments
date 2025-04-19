@@ -7,14 +7,11 @@ import { and, desc, eq, getTableColumns } from 'drizzle-orm';
 
 export const GET: RequestHandler = async ({ locals, url }) => {
 	const session = await locals.auth();
-	if (!(session?.user?.id || session?.profile?.id)) {
+	if (!session?.profile?.id) {
 		throw error(401, 'Unauthorized');
 	}
 
-	const userId = parseInt(session?.user?.id || session.profile!.id);
-	if (isNaN(userId)) {
-		throw error(400, 'Invalid user ID');
-	}
+	const userId = session.profile.id;
 
 	const limit = parseInt(url.searchParams.get('perPage') ?? '10');
 	if (isNaN(limit) || limit <= 0) {
@@ -28,18 +25,15 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 
 	const limitVal = Math.min(limit, 50);
 
-	const recentTournaments = await db
+	const userTournaments = await db
 		.select({
-			...getTableColumns(tournaments),
-			staff: {
-				...getTableColumns(staff)
-			}
+			...getTableColumns(tournaments)
 		})
 		.from(tournaments)
-		.innerJoin(staff, and(eq(staff.tournamentId, tournaments.id), eq(staff.osuId, userId)))
+		.innerJoin(staff, and(eq(staff.osuId, userId), eq(staff.tournamentId, tournaments.id)))
 		.orderBy(desc(tournaments.createdAt))
 		.limit(limitVal)
 		.offset((page - 1) * limitVal);
 
-	return json(recentTournaments);
+	return json(userTournaments);
 };

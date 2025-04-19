@@ -1,7 +1,8 @@
-import type { OsuProfile } from '@auth/sveltekit/providers/osu';
 import type { TCountryCode } from 'countries-list';
+import type { InferSelectModel } from 'drizzle-orm';
 import type { RequestHandler } from './$types';
 
+import { osuApi } from '$lib/server';
 import { db } from '$lib/server/db';
 import { staff, tournaments } from '$lib/server/db/schema';
 import { error, json } from '@sveltejs/kit';
@@ -30,30 +31,67 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			? new Date(Date.parse(requestBody.registrationDeadline + 'Z'))
 			: undefined
 	};
+	delete transformedBody.staffList;
 
 	const tournamentInsertSchema = createInsertSchema(tournaments);
 	const parsedTournamentRes = await tournamentInsertSchema.spa(transformedBody);
 
 	if (!parsedTournamentRes.success) {
-		console.error('Validation Error:', parsedTournamentRes.error.flatten());
+		const errorDetails = parsedTournamentRes.error.flatten();
+		console.error('Validation Error:', errorDetails);
 		throw error(400, {
 			message: 'Invalid tournament data',
-			details: parsedTournamentRes.error.flatten()
+			details: errorDetails
 		});
 	}
 
-	const profile = session.profile as OsuProfile;
+	const staffList: { userId: number; role: InferSelectModel<typeof staff>['role'] }[] =
+		await JSON.parse(requestBody.staffList);
+
+	if (!(staffList && staffList.length > 0)) {
+		throw error(400, 'Invalid staff list');
+	}
+
+	if (!staffList.find(({ role }) => role === 'host' || role === 'admin')) {
+		throw error(400, 'At least one host or admin is required');
+	}
+
+	const profiles = await osuApi.getUsers(staffList.map(({ userId }) => userId));
+
+	const transformedProfiles = profiles.map((profile) => {
+		return {
+			username: profile.username,
+			profilePicture: profile.avatar_url,
+			osuId: profile.id,
+			role: staffList.find((staff) => staff.userId === profile.id)!.role,
+			country: profile.country_code as TCountryCode,
+			tournamentId: 0
+		};
+	});
+
+	const staffInsertSchema = createInsertSchema(staff);
+	const parsedStaffRes = await Promise.all(
+		transformedProfiles.map((profile) => staffInsertSchema.spa(profile))
+	);
+
+	if (parsedStaffRes.some((res) => !res.success)) {
+		const errorDetails = parsedStaffRes.map((res) => res.error?.flatten());
+		console.error('Validation Error:', errorDetails);
+		throw error(400, {
+			message: 'Invalid staff data',
+			details: errorDetails
+		});
+	}
 
 	const [dbTournament] = await db.insert(tournaments).values(parsedTournamentRes.data).returning();
 
-	await db.insert(staff).values({
-		username: profile.username,
-		profilePicture: profile.avatar_url,
-		osuId: profile.id,
-		role: 'host',
-		country: profile.country_code as TCountryCode,
-		tournamentId: dbTournament.id
-	});
+	await db.insert(staff).values(
+		parsedStaffRes.map((res) => ({
+			...res.data!,
+			country: res.data!.country as TCountryCode,
+			tournamentId: dbTournament.id
+		}))
+	);
 
 	return json(dbTournament, { status: 201 });
 };

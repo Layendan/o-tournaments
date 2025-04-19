@@ -3,7 +3,7 @@
 	import type { TCountryCode } from 'countries-list';
 	import type { InferSelectModel } from 'drizzle-orm';
 
-	import { faHeartCircleCheck } from '@fortawesome/free-solid-svg-icons';
+	import { faAward } from '@fortawesome/free-solid-svg-icons';
 	import Fa from 'svelte-fa';
 	import { fade } from 'svelte/transition';
 	import CountryRestrictions from '../tournament/CountryRestrictions.svelte';
@@ -32,7 +32,7 @@
 		{tournament.name}
 		{#if tournament.isBadged}
 			<span class="badge badge-soft badge-accent font-semibold">
-				<Fa icon={faHeartCircleCheck} />
+				<Fa icon={faAward} />
 			</span>
 		{/if}
 	</h3>
@@ -55,7 +55,7 @@
 			{tournament.name}
 			{#if tournament.isBadged}
 				<span class="badge badge-soft badge-accent font-semibold">
-					<Fa icon={faHeartCircleCheck} />
+					<Fa icon={faAward} />
 				</span>
 			{/if}
 		</h2>
