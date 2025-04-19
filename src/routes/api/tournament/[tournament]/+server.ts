@@ -2,30 +2,28 @@ import type { RequestHandler } from './$types';
 
 import { db } from '$lib/server/db';
 import { staff, tournaments } from '$lib/server/db/schema';
+import { jsonAggBuildObject } from '$lib/server/helpers';
 import { error, json } from '@sveltejs/kit';
-import { and, eq, or } from 'drizzle-orm';
+import { and, eq, getTableColumns, or } from 'drizzle-orm';
 
 export const GET: RequestHandler = async ({ params }) => {
 	const tournamentId = parseInt(params.tournament);
 
-	if (isNaN(tournamentId)) {
+	if (isNaN(tournamentId) || tournamentId < 0) {
 		throw error(400, 'Invalid tournament ID');
 	}
 
-	const tournamentRows = await db
-		.select()
+	const [tournament] = await db
+		.select({
+			...getTableColumns(tournaments),
+			staff: jsonAggBuildObject({
+				...getTableColumns(staff)
+			})
+		})
 		.from(tournaments)
+		.leftJoin(staff, eq(staff.tournamentId, tournaments.id))
 		.where(eq(tournaments.id, tournamentId))
-		.leftJoin(staff, eq(staff.tournamentId, tournaments.id));
-
-	// Group staff into an array for the tournament
-	const tournament =
-		tournamentRows.length > 0
-			? {
-					...tournamentRows[0].tournaments,
-					staff: tournamentRows.filter((row) => row.staff !== null).map((row) => row.staff)
-				}
-			: null;
+		.groupBy(tournaments.id);
 
 	if (!tournament) {
 		throw error(404, 'Tournament not found');

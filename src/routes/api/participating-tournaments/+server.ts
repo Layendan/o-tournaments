@@ -7,14 +7,11 @@ import { and, eq, getTableColumns, gt, gte, lte, or } from 'drizzle-orm';
 
 export const GET: RequestHandler = async ({ locals, url }) => {
 	const session = await locals.auth();
-	if (!(session?.user?.id || session?.profile?.id)) {
+	if (!session?.profile?.id) {
 		throw error(401, 'Unauthorized');
 	}
 
-	const userId = parseInt(session?.user?.id || session.profile!.id);
-	if (isNaN(userId)) {
-		throw error(400, 'Invalid user ID');
-	}
+	const userId = session.profile.id;
 
 	const limit = parseInt(url.searchParams.get('perPage') ?? '10');
 	if (isNaN(limit) || limit <= 0) {
@@ -31,10 +28,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 
 	const recentTournaments = await db
 		.select({
-			...getTableColumns(tournaments),
-			registrations: {
-				...getTableColumns(registrations)
-			}
+			...getTableColumns(tournaments)
 		})
 		.from(tournaments)
 		.innerJoin(
@@ -55,5 +49,9 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 		.limit(limitVal)
 		.offset((page - 1) * limitVal);
 
-	return json(recentTournaments);
+	return json(recentTournaments, {
+		headers: {
+			'Cache-Control': 'public, max-age=5'
+		}
+	});
 };

@@ -1,18 +1,19 @@
+import type { TCountryCode } from 'countries-list';
 import type { User } from 'osu-api-v2-js';
 
 import { SvelteKitAuth } from '@auth/sveltekit';
 import Osu from '@auth/sveltekit/providers/osu';
 import { AUTH_SECRET, OSU_CLIENT_ID, OSU_CLIENT_SECRET } from '$env/static/private';
 
-type Profile = {
-	id: string;
+export type Profile = {
+	id: number;
 	username: string;
 	avatar_url: string;
-	country_code: string;
-	cover?: string;
-	is_restricted?: boolean;
-	global_rank?: number;
-	pp?: number;
+	country_code: TCountryCode;
+	cover: string;
+	is_restricted: boolean;
+	global_rank: number;
+	pp: number;
 };
 
 export const { handle, signIn, signOut } = SvelteKitAuth({

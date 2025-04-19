@@ -25,5 +25,9 @@ export const GET: RequestHandler = async ({ url }) => {
 		.limit(limitVal)
 		.offset((page - 1) * limitVal);
 
-	return json(recentTournaments);
+	return json(recentTournaments, {
+		headers: {
+			'Cache-Control': 'public, max-age=5'
+		}
+	});
 };

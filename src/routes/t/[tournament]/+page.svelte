@@ -1,15 +1,13 @@
 <script lang="ts">
+	import type { TCountryCode } from 'countries-list';
 	import type { PageProps } from './$types';
 
+	import { getFlagPath } from '$lib';
 	import CountryRestrictions from '$lib/components/tournament/CountryRestrictions.svelte';
 	import ElegibilityBanner from '$lib/components/tournament/ElegibilityBanner.svelte';
 	import LinkSection from '$lib/components/tournament/LinkSection.svelte';
 	import TagsSection from '$lib/components/tournament/TagsSection.svelte';
-	import {
-		faCircleXmark,
-		faExternalLink,
-		faHeartCircleCheck
-	} from '@fortawesome/free-solid-svg-icons';
+	import { faAward, faCircleXmark, faExternalLink } from '@fortawesome/free-solid-svg-icons';
 	import { enhance } from '$app/forms';
 	import Fa from 'svelte-fa';
 
@@ -43,12 +41,12 @@
 		{#if data.tournament.isBadged}
 			<!-- mt-1 to make it look better with capitalized text -->
 			<span class="badge badge-soft badge-accent mt-1 ml-2 font-semibold">
-				<Fa icon={faHeartCircleCheck} /> Badged
+				<Fa icon={faAward} /> Badged
 			</span>
 		{/if}
 	</h1>
 
-	{#if data.session?.profile?.id && data.tournament.staff.find((staff) => staff.role === 'host' && staff.osuId === data.session!.profile.id)}
+	{#if data.session?.profile?.id && data.tournament.staff.find((staff) => (staff.role === 'host' || staff.role === 'admin') && staff.osuId === data.session!.profile?.id)}
 		<fieldset
 			class="fieldset bg-base-200/80 border-base-300 rounded-box grid-cols-2 gap-4 border p-4">
 			<legend class="fieldset-legend">Admin Panel</legend>
@@ -98,8 +96,12 @@
 					</div>
 					<div class="flex items-center gap-4">
 						<div>
-							<div>{staff.username}</div>
+							<div class="font-bold">{staff.username}</div>
 							<div class="text-xs font-semibold uppercase opacity-60">{staff.role}</div>
+						</div>
+						<div
+							style="background-image: url({getFlagPath(staff.country as TCountryCode)})"
+							class="aspect-[15/11] h-4 rounded-sm bg-cover bg-center bg-no-repeat">
 						</div>
 						<a
 							href="https://osu.ppy.sh/users/{staff.osuId}"

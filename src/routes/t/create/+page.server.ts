@@ -25,8 +25,6 @@ export const actions: Actions = {
 			return fail(400, { message: 'Invalid request body' });
 		}
 
-		formData.delete('countryRestrictionsVisible');
-
 		const transformedBody = {
 			...Object.fromEntries(formData.entries()),
 			isBadged: !!formData.get('isBadged'),

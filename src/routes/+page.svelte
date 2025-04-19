@@ -7,9 +7,9 @@
 	import TagsSection from '$lib/components/tournament/TagsSection.svelte';
 	import {
 		faAngleRight,
+		faAward,
 		faBookBookmark,
 		faGlobe,
-		faHeartCircleCheck,
 		faUser
 	} from '@fortawesome/free-solid-svg-icons';
 	import Fa from 'svelte-fa';
@@ -137,7 +137,7 @@
 								{tournament.name}
 								{#if tournament.isBadged}
 									<span class="badge badge-soft badge-accent font-semibold">
-										<Fa icon={faHeartCircleCheck} />
+										<Fa icon={faAward} />
 									</span>
 								{/if}
 							</h3>
@@ -164,7 +164,7 @@
 									{tournament.name}
 									{#if tournament.isBadged}
 										<span class="badge badge-sm badge-soft badge-accent font-semibold">
-											<Fa icon={faHeartCircleCheck} />
+											<Fa icon={faAward} />
 										</span>
 									{/if}
 								</div>
