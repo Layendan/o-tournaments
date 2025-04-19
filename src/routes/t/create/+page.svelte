@@ -442,7 +442,7 @@
 						addStaff();
 					}
 				}} />
-			<select id="role" name="role" class="select join-item w-1/3" bind:value={osuStaffRole}>
+			<select id="role" name="role" class="select join-item" bind:value={osuStaffRole}>
 				<option value="host">Host</option>
 				<option value="admin">Admin</option>
 				<option value="referee">Referee</option>
@@ -453,7 +453,7 @@
 			<button type="button" class="btn btn-primary join-item" onclick={addStaff}>Add</button>
 		</div>
 
-		<ul class="list bg-base-200/80 rounded-box shadow-md">
+		<ul class="list">
 			{#each staffList as { userId, role }, i (userId)}
 				{#await data.getUser(userId)}
 					<li class="list-row" in:fade|global={{ duration: 200 }}>
@@ -491,7 +491,7 @@
 								class="flex flex-row items-center gap-1 text-lg font-bold"
 								in:fade|global={{ duration: 200 }}>
 								{user.username}
-								<i class="text-sm font-normal">({user.id})</i>
+								<p class="hidden text-xs font-normal sm:block">({user.id})</p>
 								<div
 									style="background-image: url({getFlagPath(user.country_code as TCountryCode)})"
 									class="aspect-[15/11] h-4 rounded-sm bg-cover bg-center bg-no-repeat">
@@ -514,8 +514,7 @@
 							class="btn btn-error btn-outline btn-square btn-sm my-auto"
 							onclick={() => {
 								staffList = staffList.filter((s) => s.userId !== userId);
-							}}
-							disabled={i === 0}>
+							}}>
 							<Fa icon={faXmark} class="size-4" />
 						</button>
 						Error loading user {userId} - <i>{error.message}</i>
