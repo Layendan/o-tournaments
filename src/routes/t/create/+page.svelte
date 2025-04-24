@@ -96,6 +96,15 @@
 			document.getElementById('userId')?.focus();
 		}
 	}
+
+	async function getUser(userId: number) {
+		const res = await fetch(`/api/get-user/${userId}`);
+		if (!res.ok) {
+			throw new Error(`Failed to fetch user with ID ${userId}`);
+		}
+		const json: User.Extended = await res.json();
+		return json;
+	}
 </script>
 
 <svelte:head>
@@ -456,10 +465,7 @@
 
 		<ul class="list">
 			{#each staffList as { userId, role }, i (userId)}
-				{#await new Promise<User.Extended>((resolve, reject) => fetch(`/api/get-user/${userId}`)
-						.then((res) => res.json())
-						.then((data) => resolve(data))
-						.catch((err) => reject(err)))}
+				{#await getUser(userId)}
 					<li class="list-row" in:fade|global={{ duration: 200 }}>
 						<button class="btn btn-error btn-outline btn-square btn-sm my-auto" disabled>
 							<Fa icon={faXmark} class="size-4" />
@@ -512,16 +518,19 @@
 						</div>
 					</li>
 				{:catch error}
-					<li class="text-error">
+					<li class="text-error list-row">
 						<button
 							type="button"
 							class="btn btn-error btn-outline btn-square btn-sm my-auto"
+							disabled={staffList.length === 1}
 							onclick={() => {
 								staffList = staffList.filter((s) => s.userId !== userId);
 							}}>
 							<Fa icon={faXmark} class="size-4" />
 						</button>
-						Error loading user {userId} - <i>{error.message}</i>
+						<p class="flex flex-row items-center gap-1">
+							Error loading user {userId} - <i>{error.message}</i>
+						</p>
 					</li>
 				{/await}
 			{/each}
