@@ -63,16 +63,14 @@
 				method="POST"
 				action="?/delete"
 				class="w-full"
-				onsubmit={(e) => {
+				use:enhance={({ cancel }) => {
 					if (
 						!confirm(
 							'Are you sure you want to delete this tournament? This action cannot be undone.'
 						)
-					) {
-						e.preventDefault();
-					}
-				}}
-				use:enhance>
+					)
+						cancel();
+				}}>
 				<button type="submit" class="btn btn-error w-full"> Delete </button>
 			</form>
 		</fieldset>

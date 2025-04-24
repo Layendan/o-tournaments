@@ -30,7 +30,7 @@ export const actions: Actions = {
 		});
 
 		if (!response.ok) {
-			return fail(response.status, { message: await response.text() });
+			return fail(response.status, await response.json());
 		}
 
 		return redirect(303, '/');
