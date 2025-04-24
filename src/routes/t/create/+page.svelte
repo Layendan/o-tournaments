@@ -294,7 +294,7 @@
 				id="teamSize"
 				name="teamSize"
 				class="input"
-				min={teamSizeMin}
+				min={format}
 				bind:value={teamSize}
 				required />
 
