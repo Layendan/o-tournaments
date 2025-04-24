@@ -2,6 +2,7 @@
 	import type { staff, tournaments } from '$lib/server/db/schema';
 	import type { TCountryCode } from 'countries-list';
 	import type { InferSelectModel } from 'drizzle-orm';
+	import type { User } from 'osu-api-v2-js';
 	import type { PageProps } from './$types';
 
 	import { getFlagPath } from '$lib';
@@ -455,7 +456,10 @@
 
 		<ul class="list">
 			{#each staffList as { userId, role }, i (userId)}
-				{#await data.getUser(userId)}
+				{#await new Promise<User.Extended>((resolve, reject) => fetch(`/api/get-user/${userId}`)
+						.then((res) => res.json())
+						.then((data) => resolve(data))
+						.catch((err) => reject(err)))}
 					<li class="list-row" in:fade|global={{ duration: 200 }}>
 						<button class="btn btn-error btn-outline btn-square btn-sm my-auto" disabled>
 							<Fa icon={faXmark} class="size-4" />
