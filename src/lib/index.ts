@@ -1,5 +1,14 @@
 import type { TCountryCode } from 'countries-list';
 
+export const ROLE_ORDER = {
+	host: 0,
+	admin: 1,
+	referee: 2,
+	mappool_selector: 3,
+	streamer: 4,
+	commentator: 5
+};
+
 /**
  * Converts a country code to the corresponding flag image path
  * @param countryCode ISO 3166-1 alpha-2 country code (e.g., "AU", "GB")

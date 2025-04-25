@@ -56,20 +56,36 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		throw error(400, 'At least one host or admin is required');
 	}
 
-	const profiles = await osuApi.getUsers(staffList.map(({ userId }) => userId));
+	// Check for duplicate userIds + roles in staffList
+	const duplicateStaff = staffList.filter(
+		({ userId, role }, index) =>
+			staffList.findIndex((staff) => staff.userId === userId && staff.role === role) !== index
+	);
+	if (duplicateStaff.length > 0) {
+		const duplicateUserIds = duplicateStaff.map(({ userId }) => userId);
+		throw error(400, `Duplicate userIds found: ${duplicateUserIds.join(', ')}`);
+	}
 
-	const transformedProfiles = profiles.map((profile) => {
+	const uniqueUserIds = [...new Set(staffList.map(({ userId }) => userId))];
+	// Split into chunks of 50 users for API limits
+	const userIdChunks = [];
+	for (let i = 0; i < uniqueUserIds.length; i += 50) {
+		userIdChunks.push(uniqueUserIds.slice(i, i + 50));
+	}
+	const profilesResponses = await Promise.all(userIdChunks.map((chunk) => osuApi.getUsers(chunk)));
+	const profiles = profilesResponses.flat();
+
+	const transformedProfiles = staffList.map(({ userId, role }) => {
+		const profile = profiles.find((profile) => profile.id === userId);
+		if (!profile) {
+			throw error(400, `No matching profile found for userId: ${userId}`);
+		}
+
 		return {
 			username: profile.username,
 			profilePicture: profile.avatar_url,
 			osuId: profile.id,
-			role: (() => {
-				const matchingStaff = staffList.find((staff) => staff.userId === profile.id);
-				if (!matchingStaff) {
-					throw error(400, `No matching staff entry found for userId: ${profile.id}`);
-				}
-				return matchingStaff.role;
-			})(),
+			role,
 			country: profile.country_code as TCountryCode,
 			tournamentId: -1 // For zod validation
 		};
@@ -89,15 +105,19 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		});
 	}
 
-	const [dbTournament] = await db.insert(tournaments).values(parsedTournamentRes.data).returning();
-
-	await db.insert(staff).values(
-		parsedStaffRes.map((res) => ({
-			...res.data!,
-			country: res.data!.country as TCountryCode,
-			tournamentId: dbTournament.id
-		}))
-	);
+	const dbTournament = await db.transaction(async (trx) => {
+		// Insert tournament
+		const [tournament] = await trx.insert(tournaments).values(parsedTournamentRes.data).returning();
+		// Insert staff
+		await trx.insert(staff).values(
+			parsedStaffRes.map((res) => ({
+				...res.data!,
+				country: res.data!.country as TCountryCode,
+				tournamentId: tournament.id
+			}))
+		);
+		return tournament;
+	});
 
 	return json(dbTournament, { status: 201 });
 };

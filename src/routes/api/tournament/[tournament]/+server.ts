@@ -4,7 +4,7 @@ import { db } from '$lib/server/db';
 import { staff, tournaments } from '$lib/server/db/schema';
 import { jsonAggBuildObject } from '$lib/server/helpers';
 import { error, json } from '@sveltejs/kit';
-import { and, eq, getTableColumns, or } from 'drizzle-orm';
+import { and, eq, getTableColumns, isNotNull, or } from 'drizzle-orm';
 
 export const GET: RequestHandler = async ({ params }) => {
 	const tournamentId = parseInt(params.tournament);
@@ -16,9 +16,12 @@ export const GET: RequestHandler = async ({ params }) => {
 	const [tournament] = await db
 		.select({
 			...getTableColumns(tournaments),
-			staff: jsonAggBuildObject({
-				...getTableColumns(staff)
-			})
+			staff: jsonAggBuildObject(
+				{
+					...getTableColumns(staff)
+				},
+				isNotNull(staff.id)
+			)
 		})
 		.from(tournaments)
 		.leftJoin(staff, eq(staff.tournamentId, tournaments.id))
