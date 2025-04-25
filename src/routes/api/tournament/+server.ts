@@ -6,7 +6,6 @@ import { osuApi } from '$lib/server';
 import { db } from '$lib/server/db';
 import { staff, tournaments } from '$lib/server/db/schema';
 import { error, json } from '@sveltejs/kit';
-import { eq } from 'drizzle-orm';
 import { createInsertSchema } from 'drizzle-zod';
 
 export const POST: RequestHandler = async ({ request, locals }) => {
@@ -106,24 +105,19 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		});
 	}
 
-	const [dbTournament] = await db.insert(tournaments).values(parsedTournamentRes.data).returning();
-
-	try {
-		await db.insert(staff).values(
+	const dbTournament = await db.transaction(async (trx) => {
+		// Insert tournament
+		const [tournament] = await trx.insert(tournaments).values(parsedTournamentRes.data).returning();
+		// Insert staff
+		await trx.insert(staff).values(
 			parsedStaffRes.map((res) => ({
 				...res.data!,
 				country: res.data!.country as TCountryCode,
-				tournamentId: dbTournament.id
+				tournamentId: tournament.id
 			}))
 		);
-	} catch (err) {
-		console.error('Error inserting staff:', err);
-
-		// Delete tournament, cascades to newly created staff
-		await db.delete(tournaments).where(eq(tournaments.id, dbTournament.id));
-
-		throw error(500, 'Failed to insert staff');
-	}
+		return tournament;
+	});
 
 	return json(dbTournament, { status: 201 });
 };
