@@ -160,7 +160,7 @@
 									alt={tournament.name} />
 							</div>
 							<div class="list-col-grow">
-								<div class="font-bold">
+								<div class="flex items-center gap-2 font-bold">
 									{tournament.name}
 									{#if tournament.isBadged}
 										<span class="badge badge-sm badge-soft badge-accent font-semibold">
