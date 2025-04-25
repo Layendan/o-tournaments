@@ -5,7 +5,8 @@
 	import type { User } from 'osu-api-v2-js';
 	import type { PageProps } from './$types';
 
-	import { getFlagPath } from '$lib';
+	import { ROLE_ORDER } from '$lib';
+	import CountryFlag from '$lib/components/tournament/CountryFlag.svelte';
 	import CountryRestrictions from '$lib/components/tournament/CountryRestrictions.svelte';
 	import LinkSection from '$lib/components/tournament/LinkSection.svelte';
 	import TagsSection from '$lib/components/tournament/TagsSection.svelte';
@@ -35,7 +36,6 @@
 	let maxRank: string | undefined = $state(undefined);
 	let format: string = $state('1');
 	let teamSize: number = $state(1);
-	let teamSizeMin: number = $derived(Math.max(parseInt(format), teamSize));
 	let teamsCount: string | undefined = $state(undefined);
 
 	let bracketType: InferSelectModel<typeof tournaments>['bracketType'] =
@@ -52,15 +52,23 @@
 
 	let osuStaffId: string | undefined = $state(undefined);
 	let osuStaffRole: InferSelectModel<typeof staff>['role'] = $state('host');
-	let staffList: { userId: number; role: InferSelectModel<typeof staff>['role'] }[] = $state(
-		data.session?.profile?.id
-			? [
-					{
-						userId: data.session.profile.id,
-						role: 'host'
-					}
-				]
-			: []
+	let staffList: { userId: number; role: InferSelectModel<typeof staff>['role']; key: string }[] =
+		$state(
+			data.session?.profile?.id
+				? [
+						{
+							userId: data.session.profile.id,
+							role: 'host',
+							key: crypto.randomUUID()
+						}
+					]
+				: []
+		);
+	let isValidStaff: boolean = $derived(
+		!!osuStaffId &&
+			!staffList.some(
+				({ userId, role }) => userId.toString() == osuStaffId && role === osuStaffRole
+			)
 	);
 
 	function isCountryCodeValid(code: string): boolean {
@@ -80,18 +88,15 @@
 	}
 
 	function addStaff() {
-		if (
-			osuStaffId &&
-			!isNaN(parseInt(osuStaffId)) &&
-			!staffList.some((s) => s.userId.toString() === osuStaffId)
-		) {
+		if (osuStaffId && !isNaN(parseInt(osuStaffId)) && isValidStaff) {
 			staffList = [
 				...staffList,
 				{
 					userId: parseInt(osuStaffId),
-					role: osuStaffRole
+					role: osuStaffRole,
+					key: crypto.randomUUID()
 				}
-			];
+			].sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role]);
 			osuStaffId = '';
 			document.getElementById('userId')?.focus();
 		}
@@ -134,6 +139,7 @@
 
 <form method="POST" class="flex flex-col gap-4" id="createTournament" use:enhance>
 	<div class="flex w-full gap-4 not-md:flex-col">
+		<!-- Tournament Details -->
 		<fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-full grow border p-4">
 			<legend class="fieldset-legend text-lg whitespace-nowrap md:text-2xl">
 				Tournament Details
@@ -195,6 +201,7 @@
 
 			<div class="divider"></div>
 
+			<!-- Dates -->
 			<label class="fieldset-label" for="registrationDeadline">
 				Registration Deadline <i>(UTC)</i>
 				<p class="text-error">*</p>
@@ -245,6 +252,7 @@
 					: undefined} />
 		</fieldset>
 
+		<!-- Tournament Rules -->
 		<fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-full grow border p-4">
 			<legend class="fieldset-legend text-2xl">Tournament Rules</legend>
 
@@ -321,6 +329,7 @@
 
 			<div class="divider"></div>
 
+			<!-- Country Restrictions -->
 			<label class="fieldset-label" for="countryRestrictionsVisible">Country Restrictions</label>
 			<div class="join w-[clamp(3rem,20rem,100%)]">
 				<input
@@ -344,14 +353,13 @@
 					Add
 				</button>
 			</div>
+
+			<!-- Country Restrictions Preview -->
 			{#if countryRestrictions && countryRestrictions.length > 0}
 				<div class="my-2 flex w-[clamp(3rem,20rem,100%)] flex-wrap gap-2">
 					{#each countryRestrictions as country (country)}
 						<span class="badge badge-primary badge-outline uppercase">
-							<div
-								style="background-image: url({getFlagPath(country as TCountryCode)})"
-								class="aspect-[15/11] h-3 rounded-sm bg-cover bg-center bg-no-repeat">
-							</div>
+							<CountryFlag countryCode={country} className="h-3" />
 							{country}
 							<button
 								type="button"
@@ -370,10 +378,10 @@
 					Clear All
 				</button>
 			{/if}
-			<!-- Add a hidden input field to submit the countryRestrictions array -->
 			<input type="hidden" name="countryRestriction" value={JSON.stringify(countryRestrictions)} />
 		</fieldset>
 
+		<!-- External Links -->
 		<fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-full grow border p-4">
 			<legend class="fieldset-legend text-2xl">Social Links</legend>
 
@@ -431,6 +439,7 @@
 
 	<div class="divider"></div>
 
+	<!-- Staff Roles -->
 	<fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-full grow border p-4">
 		<legend class="fieldset-legend text-lg md:text-2xl">Add Staff</legend>
 
@@ -460,11 +469,16 @@
 				<option value="streamer">Streamer</option>
 				<option value="commentator">Commentator</option>
 			</select>
-			<button type="button" class="btn btn-primary join-item" onclick={addStaff}>Add</button>
+			<button
+				type="button"
+				class="btn btn-primary join-item"
+				disabled={!isValidStaff}
+				onclick={addStaff}>Add</button>
 		</div>
 
+		<!-- Staff Preview -->
 		<ul class="list">
-			{#each staffList as { userId, role }, i (userId)}
+			{#each staffList as { userId, role, key }, i (key)}
 				{#await getUser(userId)}
 					<li class="list-row" in:fade|global={{ duration: 200 }}>
 						<button class="btn btn-error btn-outline btn-square btn-sm my-auto" disabled>
@@ -484,7 +498,7 @@
 							type="button"
 							class="btn btn-error btn-outline btn-square btn-sm my-auto"
 							onclick={() => {
-								staffList = staffList.filter((s) => s.userId !== userId);
+								staffList = staffList.filter((s) => s.key !== key);
 							}}
 							disabled={i === 0}>
 							<Fa icon={faXmark} class="size-4" />
@@ -502,18 +516,44 @@
 								in:fade|global={{ duration: 200 }}>
 								{user.username}
 								<p class="hidden text-xs font-normal sm:block">({user.id})</p>
-								<div
-									style="background-image: url({getFlagPath(user.country_code as TCountryCode)})"
-									class="aspect-[15/11] h-4 rounded-sm bg-cover bg-center bg-no-repeat">
-								</div>
+								<CountryFlag countryCode={user.country_code as TCountryCode} />
 							</h2>
-							<select class="select select-sm" bind:value={staffList[i].role} disabled={i === 0}>
-								<option value="host">Host</option>
-								<option value="admin">Admin</option>
-								<option value="referee">Referee</option>
-								<option value="mappool_selector">Mappool Selector</option>
-								<option value="streamer">Streamer</option>
-								<option value="commentator">Commentator</option>
+							<select
+								class="select select-sm capitalize"
+								bind:value={staffList[i].role}
+								disabled={i === 0}>
+								<option
+									value="host"
+									disabled={staffList.some((s) => s.role === 'host' && s.userId === userId)}>
+									Host
+								</option>
+								<option
+									value="admin"
+									disabled={staffList.some((s) => s.role === 'admin' && s.userId === userId)}>
+									Admin
+								</option>
+								<option
+									value="referee"
+									disabled={staffList.some((s) => s.role === 'referee' && s.userId === userId)}>
+									Referee
+								</option>
+								<option
+									value="mappool_selector"
+									disabled={staffList.some(
+										(s) => s.role === 'mappool_selector' && s.userId === userId
+									)}>
+									Mappool Selector
+								</option>
+								<option
+									value="streamer"
+									disabled={staffList.some((s) => s.role === 'streamer' && s.userId === userId)}>
+									Streamer
+								</option>
+								<option
+									value="commentator"
+									disabled={staffList.some((s) => s.role === 'commentator' && s.userId === userId)}>
+									Commentator
+								</option>
 							</select>
 						</div>
 					</li>
@@ -524,7 +564,7 @@
 							class="btn btn-error btn-outline btn-square btn-sm my-auto"
 							disabled={staffList.length === 1}
 							onclick={() => {
-								staffList = staffList.filter((s) => s.userId !== userId);
+								staffList = staffList.filter((s) => s.key !== key);
 							}}>
 							<Fa icon={faXmark} class="size-4" />
 						</button>
@@ -536,12 +576,16 @@
 			{/each}
 		</ul>
 
-		<input type="hidden" name="staffList" value={JSON.stringify(staffList)} />
+		<input
+			type="hidden"
+			name="staffList"
+			value={JSON.stringify(staffList.map(({ userId, role }) => ({ userId, role })))} />
 	</fieldset>
 </form>
 
 <div class="divider"></div>
 
+<!-- Preview -->
 <fieldset
 	class="fieldset bg-base-200 border-base-300 rounded-box w-full grow gap-4 border p-4 text-base">
 	<legend class="fieldset-legend text-lg md:text-2xl">Preview</legend>

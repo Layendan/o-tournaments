@@ -1,8 +1,7 @@
 <script lang="ts">
-	import type { TCountryCode } from 'countries-list';
 	import type { PageProps } from './$types';
 
-	import { getFlagPath } from '$lib';
+	import CountryFlag from '$lib/components/tournament/CountryFlag.svelte';
 	import CountryRestrictions from '$lib/components/tournament/CountryRestrictions.svelte';
 	import ElegibilityBanner from '$lib/components/tournament/ElegibilityBanner.svelte';
 	import LinkSection from '$lib/components/tournament/LinkSection.svelte';
@@ -12,6 +11,13 @@
 	import Fa from 'svelte-fa';
 
 	let { data, form }: PageProps = $props();
+
+	let staff = $derived(
+		['host', 'admin', 'referee', 'mappool_selector', 'streamer', 'commentator'].map((role) => ({
+			role,
+			data: data.tournament.staff.filter((staff) => staff.role === role)
+		}))
+	);
 </script>
 
 <svelte:head>
@@ -85,36 +91,48 @@
 	<p>{data.tournament.shortDescription}</p>
 
 	{#if data.tournament.staff.length > 0}
-		<ul class="list bg-base-200 rounded-box justify-center shadow-md">
-			<li class="p-4 pb-2 text-2xl font-semibold tracking-wide">Staff</li>
-			{#each data.tournament.staff as staff (staff.id)}
-				<li class="list-row">
-					<div>
-						<img class="rounded-box size-10" src={staff.profilePicture} alt="profile_picture" />
-					</div>
-					<div class="flex items-center gap-4">
-						<div>
-							<div class="font-bold">{staff.username}</div>
-							<div class="text-xs font-semibold uppercase opacity-60">{staff.role}</div>
+		<div class="bg-base-200 rounded-box justify-center p-4 shadow-md">
+			<h2 class="mb-2 text-left text-3xl font-semibold">Staff</h2>
+			<div class="join join-vertical w-full">
+				{#each staff as { role, data } (role)}
+					{#if data.length > 0}
+						<div class="collapse-arrow join-item border-base-300 collapse border">
+							<input type="checkbox" name="accordion" />
+							<div class="collapse-title font-semibold capitalize">{role.replaceAll('_', ' ')}</div>
+							<ul class="collapse-content flex flex-wrap gap-2">
+								{#each data.sort( (a, b) => a.username.localeCompare(b.username) ) as staff (staff.id)}
+									<li class="border-base-300 inline-flex items-center gap-4 rounded-lg border p-2">
+										<div>
+											<img
+												class="rounded-box size-10"
+												src={staff.profilePicture}
+												alt="profile_picture" />
+										</div>
+										<div class="flex items-center gap-4">
+											<div>
+												<div class="font-bold">{staff.username}</div>
+												<div class="text-xs font-semibold uppercase opacity-60">
+													{staff.role.replaceAll('_', ' ')}
+												</div>
+											</div>
+											<CountryFlag countryCode={staff.country} />
+											<a
+												href="https://osu.ppy.sh/users/{staff.osuId}"
+												target="_blank"
+												rel="noopener noreferrer">
+												<div class="tooltip tooltip-primary" data-tip="View Profile">
+													<Fa icon={faExternalLink} />
+												</div>
+											</a>
+										</div>
+									</li>
+								{/each}
+							</ul>
 						</div>
-						<div
-							style="background-image: url({getFlagPath(staff.country as TCountryCode)})"
-							class="aspect-[15/11] h-4 rounded-sm bg-cover bg-center bg-no-repeat">
-						</div>
-						<a
-							href="https://osu.ppy.sh/users/{staff.osuId}"
-							target="_blank"
-							rel="noopener noreferrer">
-							<div
-								class="tooltip tooltip-top sm:tooltip-right tooltip-primary"
-								data-tip="View Profile">
-								<Fa icon={faExternalLink} />
-							</div>
-						</a>
-					</div>
-				</li>
-			{/each}
-		</ul>
+					{/if}
+				{/each}
+			</div>
+		</div>
 	{/if}
 
 	<ElegibilityBanner profile={data.session?.profile} tournament={data.tournament} />
