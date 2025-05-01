@@ -32,11 +32,11 @@
 	let endDate: string | undefined = $state(undefined);
 	let endDateDate: Date = $derived(endDate ? new Date(endDate + 'Z') : new Date());
 
-	let minRank: string | undefined = $state(undefined);
-	let maxRank: string | undefined = $state(undefined);
+	let minRank: number | null = $state(null);
+	let maxRank: number | null = $state(null);
 	let format: string = $state('1');
 	let teamSize: number = $state(1);
-	let teamsCount: string | undefined = $state(undefined);
+	let teamsCount: number | null = $state(null);
 
 	let bracketType: InferSelectModel<typeof tournaments>['bracketType'] =
 		$state('single elimination');
@@ -611,12 +611,12 @@
 			bracketType,
 			format: parseInt(format),
 			teamSize,
-			teamsCount: teamsCount ? parseInt(teamsCount) : null,
+			teamsCount,
 			registrationDeadline: registrationDeadlineDate,
 			startDate: startDateDate,
 			endDate: endDateDate,
-			minRank: minRank ? parseInt(minRank) : null,
-			maxRank: maxRank ? parseInt(maxRank) : null
+			minRank,
+			maxRank
 		}} />
 
 	<CountryRestrictions

@@ -62,9 +62,7 @@
 					<span>{form.message}</span>
 				</div>
 			{/if}
-			<form method="POST" action="?/edit" class="w-full">
-				<button type="submit" class="btn btn-warning w-full"> Edit </button>
-			</form>
+			<a href="/t/{data.tournament.id}/edit" class="btn btn-warning w-full"> Edit </a>
 			<form
 				method="POST"
 				action="?/delete"

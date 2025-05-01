@@ -35,6 +35,23 @@ export const GET: RequestHandler = async ({ params }) => {
 	return json(tournament);
 };
 
+export const PATCH: RequestHandler = async ({ params, locals }) => {
+	const tournamentId = parseInt(params.tournament);
+
+	if (isNaN(tournamentId)) {
+		throw error(400, 'Invalid tournament ID');
+	}
+
+	const session = await locals.auth();
+	const userId = session?.profile?.id;
+
+	if (!userId) {
+		throw error(401, 'Unauthorized');
+	}
+
+	return error(500, 'Not yet implemented');
+};
+
 export const DELETE: RequestHandler = async ({ params, locals }) => {
 	const tournamentId = parseInt(params.tournament);
 
