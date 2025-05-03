@@ -1,4 +1,5 @@
 import type { TCountryCode } from 'countries-list';
+import type { User } from 'osu-api-v2-js';
 
 export const ROLE_ORDER = {
 	host: 0,
@@ -43,4 +44,75 @@ export async function getJson<T>(response: Promise<Response>): Promise<T> {
 	} else {
 		throw new Error(`Error: ${res.status} ${res.statusText}`);
 	}
+}
+
+const userFetchQueue: Set<number> = new Set();
+let userFetchTimer: NodeJS.Timeout | null = null;
+const userResolvers = new Map<
+	number,
+	{
+		resolve: (value: User.WithCountryCoverGroupsTeamStatisticsrulesets) => void;
+		reject: (error: Error) => void;
+	}[]
+>();
+
+export async function getUserDebounce(
+	id: number
+): Promise<User.WithCountryCoverGroupsTeamStatisticsrulesets> {
+	return new Promise((resolve, reject) => {
+		if (!(typeof id === 'number')) {
+			return reject(new Error('Invalid user ID'));
+		}
+
+		userFetchQueue.add(id);
+
+		if (userFetchTimer) {
+			clearTimeout(userFetchTimer);
+		}
+
+		userFetchTimer = setTimeout(async () => {
+			try {
+				const idsToFetch = Array.from(userFetchQueue);
+
+				userFetchQueue.clear();
+
+				const response = await fetch('/api/get-users', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(idsToFetch)
+				});
+
+				if (!response.ok) {
+					throw new Error(`Error: ${response.status} ${response.statusText}`);
+				}
+
+				const users: Record<number, User.WithCountryCoverGroupsTeamStatisticsrulesets> =
+					await response.json();
+
+				for (const userId of idsToFetch) {
+					const resolver = userResolvers.get(userId);
+					if (resolver) {
+						resolver.forEach(({ resolve }) => resolve(users[userId]));
+						userResolvers.delete(userId);
+					}
+				}
+			} catch (error) {
+				for (const userId of userFetchQueue) {
+					const resolver = userResolvers.get(userId);
+					if (resolver) {
+						resolver.forEach(({ reject }) => reject(error as Error));
+						userResolvers.delete(userId);
+					}
+				}
+			}
+		}, 500); // 500ms debounce time
+
+		userResolvers.set(id, [
+			...(userResolvers.get(id) || []),
+			{
+				resolve,
+				reject
+			}
+		]);
+	});
 }
