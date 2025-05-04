@@ -23,16 +23,12 @@ export const actions: Actions = {
 		const transformedBody = {
 			...Object.fromEntries(formData.entries()),
 			isBadged: !!formData.get('isBadged'),
-			minRank: formData.get('minRank') ? parseInt(formData.get('minRank') as string) : undefined,
-			maxRank: formData.get('maxRank') ? parseInt(formData.get('maxRank') as string) : undefined,
-			graceRank: formData.get('graceRank')
-				? parseInt(formData.get('graceRank') as string)
-				: undefined,
-			format: formData.get('format') ? parseInt(formData.get('format') as string) : undefined,
-			teamSize: formData.get('teamSize') ? parseInt(formData.get('teamSize') as string) : undefined,
-			teamsCount: formData.get('teamsCount')
-				? parseInt(formData.get('teamsCount') as string)
-				: undefined
+			minRank: formData.get('minRank') ? parseInt(formData.get('minRank') as string) : null,
+			maxRank: formData.get('maxRank') ? parseInt(formData.get('maxRank') as string) : null,
+			graceRank: formData.get('graceRank') ? parseInt(formData.get('graceRank') as string) : null,
+			format: formData.get('format') ? parseInt(formData.get('format') as string) : null,
+			teamSize: formData.get('teamSize') ? parseInt(formData.get('teamSize') as string) : null,
+			teamsCount: formData.get('teamsCount') ? parseInt(formData.get('teamsCount') as string) : null
 		};
 
 		const response = await fetch(`/api/tournament/${params.tournament}`, {

@@ -33,7 +33,9 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	};
 	delete transformedBody.staffList;
 
-	const tournamentInsertSchema = createInsertSchema(tournaments);
+	const tournamentInsertSchema = createInsertSchema(tournaments, {
+		id: (schema) => schema.optional()
+	});
 	const parsedTournamentRes = await tournamentInsertSchema.spa(transformedBody);
 
 	if (!parsedTournamentRes.success) {
@@ -86,17 +88,19 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			profilePicture: profile.avatar_url,
 			osuId: profile.id,
 			role,
-			country: profile.country_code as TCountryCode,
-			tournamentId: -1 // For zod validation
+			country: profile.country_code as TCountryCode
 		};
 	});
 
-	const staffInsertSchema = createInsertSchema(staff);
+	const staffInsertSchema = createInsertSchema(staff, {
+		id: (schema) => schema.optional(),
+		country: (schema) => schema.transform((val) => val as TCountryCode)
+	});
 	const parsedStaffRes = await Promise.all(
 		transformedProfiles.map((profile) => staffInsertSchema.spa(profile))
 	);
 
-	if (parsedStaffRes.some((res) => !res.success)) {
+	if (!parsedStaffRes.every((res) => res.success)) {
 		const errorDetails = parsedStaffRes.map((res) => res.error?.flatten());
 		console.error('Validation Error:', errorDetails);
 		throw error(400, {
@@ -112,7 +116,6 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		await trx.insert(staff).values(
 			parsedStaffRes.map((res) => ({
 				...res.data!,
-				country: res.data!.country as TCountryCode,
 				tournamentId: tournament.id
 			}))
 		);

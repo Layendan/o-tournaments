@@ -64,11 +64,13 @@
 	let osuStaffRole: InferSelectModel<typeof staff>['role'] = $state('host');
 	let staffList: { userId: number; role: InferSelectModel<typeof staff>['role']; key: string }[] =
 		$state(
-			data.tournament.staff.map(({ osuId, role }) => ({
-				userId: osuId,
-				role,
-				key: crypto.randomUUID()
-			}))
+			data.tournament.staff
+				.map(({ osuId, role }) => ({
+					userId: osuId,
+					role,
+					key: crypto.randomUUID()
+				}))
+				.sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role])
 		);
 	let isValidStaff: boolean = $derived(
 		!!osuStaffId &&
