@@ -1,14 +1,21 @@
 import type { TCountryCode } from 'countries-list';
 import type { User } from 'osu-api-v2-js';
 
-export const ROLE_ORDER = {
-	host: 0,
-	admin: 1,
-	referee: 2,
-	mappool_selector: 3,
-	streamer: 4,
-	commentator: 5
-};
+export enum StaffRole {
+	HOST = 'host',
+	ADMIN = 'admin',
+	REFEREE = 'referee',
+	MAPPOOL_SELECTOR = 'mappool_selector',
+	GFX = 'gfx',
+	TESTER = 'tester',
+	SHEETER = 'sheeter',
+	STREAMER = 'streamer',
+	COMMENTATOR = 'commentator'
+}
+
+export const ROLE_ORDER = Object.fromEntries(
+	Object.values(StaffRole).map((role, index) => [role, index])
+);
 
 /**
  * Converts a country code to the corresponding flag image path

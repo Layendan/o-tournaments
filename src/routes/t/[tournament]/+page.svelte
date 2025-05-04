@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
 
+	import { StaffRole } from '$lib';
 	import CountryFlag from '$lib/components/tournament/CountryFlag.svelte';
 	import CountryRestrictions from '$lib/components/tournament/CountryRestrictions.svelte';
 	import ElegibilityBanner from '$lib/components/tournament/ElegibilityBanner.svelte';
@@ -13,7 +14,7 @@
 	let { data, form }: PageProps = $props();
 
 	let staff = $derived(
-		['host', 'admin', 'referee', 'mappool_selector', 'streamer', 'commentator'].map((role) => ({
+		Object.values(StaffRole).map((role) => ({
 			role,
 			data: data.tournament.staff.filter((staff) => staff.role === role)
 		}))

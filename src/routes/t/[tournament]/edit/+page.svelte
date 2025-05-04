@@ -1,10 +1,10 @@
 <script lang="ts">
-	import type { staff, tournaments } from '$lib/server/db/schema';
+	import type { tournaments } from '$lib/server/db/schema';
 	import type { TCountryCode } from 'countries-list';
 	import type { InferSelectModel } from 'drizzle-orm';
 	import type { PageProps } from './$types';
 
-	import { getUserDebounce, ROLE_ORDER } from '$lib';
+	import { getUserDebounce, ROLE_ORDER, StaffRole } from '$lib';
 	import CountryFlag from '$lib/components/tournament/CountryFlag.svelte';
 	import CountryRestrictions from '$lib/components/tournament/CountryRestrictions.svelte';
 	import LinkSection from '$lib/components/tournament/LinkSection.svelte';
@@ -61,17 +61,16 @@
 	let youtubeLink: string | null = $state(data.tournament.youtubeLink);
 
 	let osuStaffId: string | undefined = $state(undefined);
-	let osuStaffRole: InferSelectModel<typeof staff>['role'] = $state('host');
-	let staffList: { userId: number; role: InferSelectModel<typeof staff>['role']; key: string }[] =
-		$state(
-			data.tournament.staff
-				.map(({ osuId, role }) => ({
-					userId: osuId,
-					role,
-					key: crypto.randomUUID()
-				}))
-				.sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role])
-		);
+	let osuStaffRole: StaffRole = $state(StaffRole.HOST);
+	let staffList: { userId: number; role: StaffRole; key: string }[] = $state(
+		data.tournament.staff
+			.map(({ osuId, role }) => ({
+				userId: osuId,
+				role,
+				key: crypto.randomUUID()
+			}))
+			.sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role])
+	);
 	let isValidStaff: boolean = $derived(
 		!!osuStaffId &&
 			!staffList.some(
@@ -460,13 +459,12 @@
 						addStaff();
 					}
 				}} />
-			<select id="role" name="role" class="select join-item" bind:value={osuStaffRole}>
-				<option value="host">Host</option>
-				<option value="admin">Admin</option>
-				<option value="referee">Referee</option>
-				<option value="mappool_selector">Mappool Selector</option>
-				<option value="streamer">Streamer</option>
-				<option value="commentator">Commentator</option>
+			<select id="role" name="role" class="select join-item capitalize" bind:value={osuStaffRole}>
+				{#each Object.values(StaffRole) as role (role)}
+					<option class="capitalize" value={role} disabled={staffList.some((s) => s.role === role)}>
+						{role.replaceAll('_', ' ')}
+					</option>
+				{/each}
 			</select>
 			<button
 				type="button"
@@ -526,38 +524,14 @@
 								<CountryFlag countryCode={user.country_code as TCountryCode} />
 							</h2>
 							<select class="select select-sm capitalize" bind:value={staffList[i].role}>
-								<option
-									value="host"
-									disabled={staffList.some((s) => s.role === 'host' && s.userId === userId)}>
-									Host
-								</option>
-								<option
-									value="admin"
-									disabled={staffList.some((s) => s.role === 'admin' && s.userId === userId)}>
-									Admin
-								</option>
-								<option
-									value="referee"
-									disabled={staffList.some((s) => s.role === 'referee' && s.userId === userId)}>
-									Referee
-								</option>
-								<option
-									value="mappool_selector"
-									disabled={staffList.some(
-										(s) => s.role === 'mappool_selector' && s.userId === userId
-									)}>
-									Mappool Selector
-								</option>
-								<option
-									value="streamer"
-									disabled={staffList.some((s) => s.role === 'streamer' && s.userId === userId)}>
-									Streamer
-								</option>
-								<option
-									value="commentator"
-									disabled={staffList.some((s) => s.role === 'commentator' && s.userId === userId)}>
-									Commentator
-								</option>
+								{#each Object.values(StaffRole) as role (role)}
+									<option
+										class="capitalize"
+										value={role}
+										disabled={staffList.some((s) => s.role === role && s.userId === userId)}>
+										{role.replaceAll('_', ' ')}
+									</option>
+								{/each}
 							</select>
 						</div>
 					</li>

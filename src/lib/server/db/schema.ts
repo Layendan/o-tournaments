@@ -13,18 +13,13 @@ import {
 	timestamp,
 	varchar
 } from 'drizzle-orm/pg-core';
+// Requires ../ instead of $lib for drizzle push
+import { StaffRole } from '../../index';
 
 // Define enum types
 export const matchStatusEnum = pgEnum('match_status', ['scheduled', 'completed', 'canceled']);
 export const mapCategoryEnum = pgEnum('map_category', ['NM', 'HD', 'HR', 'DT', 'FM', 'TB']);
-export const staffRoleEnum = pgEnum('staff_role', [
-	'host',
-	'admin',
-	'referee',
-	'mappool_selector',
-	'streamer',
-	'commentator'
-]);
+export const staffRoleEnum = pgEnum('staff_role', StaffRole);
 export const banPickTypeEnum = pgEnum('ban_pick_type', ['ban', 'pick']);
 export const bracketTypeEnum = pgEnum('bracket_type', [
 	'single elimination',
