@@ -513,9 +513,9 @@
 									target="_blank"
 									rel="noopener noreferrer">
 									{user.username}
-									<p class="hidden text-xs font-normal sm:block">({user.id})</p>
-									<CountryFlag countryCode={user.country_code as TCountryCode} />
 								</a>
+								<p class="hidden text-xs font-normal sm:block">({user.id})</p>
+								<CountryFlag countryCode={user.country_code as TCountryCode} />
 							</h2>
 							<select
 								class="select select-sm capitalize"
