@@ -2,10 +2,9 @@
 	import type { staff, tournaments } from '$lib/server/db/schema';
 	import type { TCountryCode } from 'countries-list';
 	import type { InferSelectModel } from 'drizzle-orm';
-	import type { User } from 'osu-api-v2-js';
 	import type { PageProps } from './$types';
 
-	import { ROLE_ORDER } from '$lib';
+	import { getUserDebounce, ROLE_ORDER } from '$lib';
 	import CountryFlag from '$lib/components/tournament/CountryFlag.svelte';
 	import CountryRestrictions from '$lib/components/tournament/CountryRestrictions.svelte';
 	import LinkSection from '$lib/components/tournament/LinkSection.svelte';
@@ -32,11 +31,11 @@
 	let endDate: string | undefined = $state(undefined);
 	let endDateDate: Date = $derived(endDate ? new Date(endDate + 'Z') : new Date());
 
-	let minRank: string | undefined = $state(undefined);
-	let maxRank: string | undefined = $state(undefined);
+	let minRank: number | null = $state(null);
+	let maxRank: number | null = $state(null);
 	let format: string = $state('1');
 	let teamSize: number = $state(1);
-	let teamsCount: string | undefined = $state(undefined);
+	let teamsCount: number | null = $state(null);
 
 	let bracketType: InferSelectModel<typeof tournaments>['bracketType'] =
 		$state('single elimination');
@@ -100,15 +99,6 @@
 			osuStaffId = '';
 			document.getElementById('userId')?.focus();
 		}
-	}
-
-	async function getUser(userId: number) {
-		const res = await fetch(`/api/get-user/${userId}`);
-		if (!res.ok) {
-			throw new Error(`Failed to fetch user with ID ${userId}`);
-		}
-		const json: User.Extended = await res.json();
-		return json;
 	}
 </script>
 
@@ -479,7 +469,7 @@
 		<!-- Staff Preview -->
 		<ul class="list">
 			{#each staffList as { userId, role, key }, i (key)}
-				{#await getUser(userId)}
+				{#await getUserDebounce(userId)}
 					<li class="list-row" in:fade|global={{ duration: 200 }}>
 						<button class="btn btn-error btn-outline btn-square btn-sm my-auto" disabled>
 							<Fa icon={faXmark} class="size-4" />
@@ -503,20 +493,29 @@
 							disabled={i === 0}>
 							<Fa icon={faXmark} class="size-4" />
 						</button>
-						<div class="grid place-items-center">
+						<a
+							href="https://osu.ppy.sh/users/{user.id}"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="grid place-items-center">
 							<img
 								src={user.avatar_url}
 								class="rounded-box size-10 object-cover object-center"
 								alt={user.username}
 								in:fade|global={{ duration: 200 }} />
-						</div>
+						</a>
 						<div class="list-col-grow">
 							<h2
 								class="flex flex-row items-center gap-1 text-lg font-bold"
 								in:fade|global={{ duration: 200 }}>
-								{user.username}
-								<p class="hidden text-xs font-normal sm:block">({user.id})</p>
-								<CountryFlag countryCode={user.country_code as TCountryCode} />
+								<a
+									href="https://osu.ppy.sh/users/{user.id}"
+									target="_blank"
+									rel="noopener noreferrer">
+									{user.username}
+									<p class="hidden text-xs font-normal sm:block">({user.id})</p>
+									<CountryFlag countryCode={user.country_code as TCountryCode} />
+								</a>
 							</h2>
 							<select
 								class="select select-sm capitalize"
@@ -611,12 +610,12 @@
 			bracketType,
 			format: parseInt(format),
 			teamSize,
-			teamsCount: teamsCount ? parseInt(teamsCount) : null,
+			teamsCount,
 			registrationDeadline: registrationDeadlineDate,
 			startDate: startDateDate,
 			endDate: endDateDate,
-			minRank: minRank ? parseInt(minRank) : null,
-			maxRank: maxRank ? parseInt(maxRank) : null
+			minRank,
+			maxRank
 		}} />
 
 	<CountryRestrictions
