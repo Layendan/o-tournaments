@@ -452,7 +452,7 @@
 				}} />
 			<select id="role" name="role" class="select join-item capitalize" bind:value={osuStaffRole}>
 				{#each Object.values(StaffRole) as role (role)}
-					<option class="capitalize" value={role} disabled={staffList.some((s) => s.role === role)}>
+					<option class="capitalize" value={role}>
 						{role.replaceAll('_', ' ')}
 					</option>
 				{/each}
@@ -477,7 +477,10 @@
 						</div>
 						<div class="list-col-grow">
 							<div class="skeleton h-7 w-1/3"></div>
-							<input class="select select-sm capitalize" value={role} disabled />
+							<input
+								class="select select-sm capitalize"
+								value={role.replaceAll('_', ' ')}
+								disabled />
 						</div>
 					</li>
 				{:then user}
