@@ -33,7 +33,7 @@
 		"@types/node": "^22.15.3",
 		"@types/nprogress": "^0.2.3",
 		"@types/pg": "^8.11.14",
-		"daisyui": "^5.0.35",
+		"daisyui": "^5.0.29",
 		"dotenv": "^16.5.0",
 		"drizzle-kit": "^0.31.1",
 		"eslint": "^9.26.0",
