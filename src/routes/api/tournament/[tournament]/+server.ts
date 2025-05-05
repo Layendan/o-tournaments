@@ -2,6 +2,7 @@ import type { TCountryCode } from 'countries-list';
 import type { InferSelectModel } from 'drizzle-orm';
 import type { RequestHandler } from './$types';
 
+import { StaffRole } from '$lib';
 import { osuApi } from '$lib/server';
 import { db } from '$lib/server/db';
 import { staff, tournaments } from '$lib/server/db/schema';
@@ -67,7 +68,7 @@ export const PATCH: RequestHandler = async ({ params, locals, request }) => {
 			and(
 				eq(staff.tournamentId, tournamentId),
 				eq(staff.osuId, userId),
-				or(eq(staff.role, 'host'), eq(staff.role, 'admin'))
+				or(eq(staff.role, StaffRole.HOST), eq(staff.role, StaffRole.ADMIN))
 			)
 		)
 		.limit(1);
@@ -175,7 +176,9 @@ export const PATCH: RequestHandler = async ({ params, locals, request }) => {
 	if (staffToAdd.length > 0) {
 		const staffInsertSchema = createInsertSchema(staff, {
 			id: (schema) => schema.optional(),
-			country: (schema) => schema.transform((val) => val as TCountryCode)
+			tournamentId: (schema) => schema.optional(),
+			country: (schema) => schema.transform((val) => val as TCountryCode),
+			role: (schema) => schema.transform((val) => val as StaffRole)
 		});
 		const parsedStaffRes = await Promise.all(
 			newStaffProfiles.map((profile) => staffInsertSchema.spa(profile))
@@ -247,7 +250,7 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
 			and(
 				eq(staff.tournamentId, tournamentId),
 				eq(staff.osuId, userId),
-				or(eq(staff.role, 'host'), eq(staff.role, 'admin'))
+				or(eq(staff.role, StaffRole.HOST), eq(staff.role, StaffRole.ADMIN))
 			)
 		)
 		.limit(1);

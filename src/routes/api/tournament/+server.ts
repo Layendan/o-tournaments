@@ -1,3 +1,4 @@
+import type { StaffRole } from '$lib';
 import type { TCountryCode } from 'countries-list';
 import type { InferSelectModel } from 'drizzle-orm';
 import type { RequestHandler } from './$types';
@@ -94,7 +95,9 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 	const staffInsertSchema = createInsertSchema(staff, {
 		id: (schema) => schema.optional(),
-		country: (schema) => schema.transform((val) => val as TCountryCode)
+		tournamentId: (schema) => schema.optional(),
+		country: (schema) => schema.transform((val) => val as TCountryCode),
+		role: (schema) => schema.transform((val) => val as StaffRole)
 	});
 	const parsedStaffRes = await Promise.all(
 		transformedProfiles.map((profile) => staffInsertSchema.spa(profile))
