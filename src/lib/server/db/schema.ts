@@ -1,4 +1,5 @@
 import type { TCountryCode } from 'countries-list';
+import type { TournamentDescription } from '../../index';
 
 import {
 	boolean,
@@ -30,11 +31,6 @@ export const bracketTypeEnum = pgEnum('bracket_type', [
 	'group stage'
 ]);
 
-type TournamentDescription = {
-	sectionTitle: string;
-	sectionDescription: string;
-	sectionImage: string | null;
-};
 type PlayerScore = {
 	playerId: number;
 	score: number;

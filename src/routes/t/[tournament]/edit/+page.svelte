@@ -78,6 +78,8 @@
 			)
 	);
 
+	let submitButton: HTMLButtonElement | null = null;
+
 	function isCountryCodeValid(code: string): boolean {
 		return !!getCountryData(code as TCountryCode).name;
 	}
@@ -135,7 +137,17 @@
 
 <div class="divider"></div>
 
-<form method="POST" class="flex flex-col gap-4" id="editTournament" use:enhance>
+<form
+	method="POST"
+	class="flex flex-col gap-4"
+	id="editTournament"
+	use:enhance={() => {
+		submitButton?.setAttribute('disabled', 'true');
+		return async ({ update }) => {
+			await update();
+			submitButton?.removeAttribute('disabled');
+		};
+	}}>
 	<div class="flex w-full gap-4 not-md:flex-col">
 		<!-- Tournament Details -->
 		<fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-full grow border p-4">
@@ -625,5 +637,11 @@
 
 <span class="mt-4 grid grid-cols-2 gap-4">
 	<a href="/t/{data.tournament.id}" class="btn btn-warning w-full"> Cancel </a>
-	<button type="submit" form="editTournament" class="btn btn-primary w-full"> Save Changes </button>
+	<button
+		type="submit"
+		form="editTournament"
+		class="btn btn-primary w-full"
+		bind:this={submitButton}>
+		Save Changes
+	</button>
 </span>
