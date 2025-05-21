@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { TournamentDescription } from '$lib';
 	import type { tournaments } from '$lib/server/db/schema';
 	import type { TCountryCode } from 'countries-list';
 	import type { InferSelectModel } from 'drizzle-orm';
@@ -49,6 +50,11 @@
 	let twitchLink: string | undefined = $state(undefined);
 	let youtubeLink: string | undefined = $state(undefined);
 
+	let descriptionTitle: string | undefined = $state(undefined);
+	let descriptionContent: string | undefined = $state(undefined);
+	let descrioptonImage: string | undefined = $state(undefined);
+	let descriptionList: TournamentDescription[] = $state([]);
+
 	let osuStaffId: string | undefined = $state(undefined);
 	let osuStaffRole: StaffRole = $state(StaffRole.HOST);
 	let staffList: { userId: number; role: StaffRole; key: string }[] = $state(
@@ -68,6 +74,8 @@
 				({ userId, role }) => userId.toString() == osuStaffId && role === osuStaffRole
 			)
 	);
+
+	let submitButton: HTMLButtonElement | null = null;
 
 	function isCountryCodeValid(code: string): boolean {
 		return !!getCountryData(code as TCountryCode).name;
@@ -126,7 +134,17 @@
 
 <div class="divider"></div>
 
-<form method="POST" class="flex flex-col gap-4" id="createTournament" use:enhance>
+<form
+	method="POST"
+	class="flex flex-col gap-4"
+	id="createTournament"
+	use:enhance={() => {
+		submitButton?.setAttribute('disabled', 'true');
+		return async ({ update }) => {
+			await update();
+			submitButton?.removeAttribute('disabled');
+		};
+	}}>
 	<div class="flex w-full gap-4 not-md:flex-col">
 		<!-- Tournament Details -->
 		<fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-full grow border p-4">
@@ -428,6 +446,115 @@
 
 	<div class="divider"></div>
 
+	<fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-full grow border p-4">
+		<legend class="fieldset-legend text-lg md:text-2xl">Descriptions</legend>
+		{#each descriptionList as { sectionTitle }, i (sectionTitle)}
+			<div class="flex flex-col gap-2">
+				<label class="fieldset-label" for="descriptionTitle">
+					Description Title <p class="text-error">*</p>
+				</label>
+				<input
+					type="text"
+					id="descriptionTitle"
+					name="descriptionTitle"
+					class="input validator"
+					maxlength="100"
+					placeholder="Description Title"
+					required
+					bind:value={descriptionList[i].sectionTitle} />
+				<label class="fieldset-label" for="descriptionContent">
+					Description Content <p class="text-error">*</p>
+				</label>
+				<textarea
+					id="descriptionContent"
+					name="descriptionContent"
+					class="textarea validator"
+					rows="2"
+					required
+					placeholder="Description Content"
+					bind:value={descriptionList[i].sectionDescription}></textarea>
+				<label class="fieldset-label" for="descriptionImage"> Description Image URL </label>
+				<input
+					type="url"
+					id="descriptionImage"
+					name="descriptionImage"
+					class="input validator"
+					maxlength="512"
+					placeholder="Description Image URL"
+					autocomplete="off"
+					bind:value={descriptionList[i].sectionImage} />
+				<button
+					type="button"
+					class="btn btn-error btn-outline btn-sm w-fit"
+					onclick={() => {
+						descriptionList = descriptionList.filter(
+							({ sectionTitle: title }) => title !== sectionTitle
+						);
+					}}>
+					Delete Section
+				</button>
+			</div>
+		{/each}
+
+		{#if descriptionList.length > 0}
+			<div class="divider"></div>
+		{/if}
+
+		<div class="flex flex-col gap-2">
+			<label class="fieldset-label" for="descriptionTitle">
+				Description Title <p class="text-error">*</p>
+			</label>
+			<input
+				type="text"
+				class="input validator"
+				maxlength="100"
+				placeholder="Description Title"
+				bind:value={descriptionTitle} />
+			<label class="fieldset-label" for="descriptionContent">
+				Description Content <p class="text-error">*</p>
+			</label>
+			<textarea
+				class="textarea validator"
+				rows="2"
+				placeholder="Description Content"
+				bind:value={descriptionContent}></textarea>
+			<label class="fieldset-label" for="descriptionImage"> Description Image URL </label>
+			<input
+				type="url"
+				class="input validator"
+				maxlength="512"
+				placeholder="Description Image URL"
+				autocomplete="off"
+				bind:value={descrioptonImage} />
+			<button
+				type="button"
+				class="btn btn-primary btn-outline btn-sm w-fit"
+				disabled={!descriptionTitle || !descriptionContent}
+				onclick={() => {
+					if (descriptionTitle && descriptionContent) {
+						descriptionList = [
+							...descriptionList,
+							{
+								sectionTitle: descriptionTitle,
+								sectionDescription: descriptionContent,
+								sectionImage: descrioptonImage || null
+							}
+						];
+						descriptionTitle = '';
+						descriptionContent = '';
+						descrioptonImage = '';
+					}
+				}}>
+				Add Section
+			</button>
+		</div>
+		{#if descriptionList.length > 0}
+			<input type="hidden" name="descriptionList" value={JSON.stringify(descriptionList)} />
+		{/if}
+	</fieldset>
+
+	<div class="divider"></div>
+
 	<!-- Staff Roles -->
 	<fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-full grow border p-4">
 		<legend class="fieldset-legend text-lg md:text-2xl">Add Staff</legend>
@@ -619,6 +746,10 @@
 	</div>
 {/if}
 
-<button type="submit" form="createTournament" class="btn btn-primary mt-4 w-full">
+<button
+	type="submit"
+	form="createTournament"
+	class="btn btn-primary mt-4 w-full"
+	bind:this={submitButton}>
 	Create Tournament
 </button>

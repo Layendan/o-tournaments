@@ -17,6 +17,12 @@ export const ROLE_ORDER = Object.fromEntries(
 	Object.values(StaffRole).map((role, index) => [role, index])
 );
 
+export type TournamentDescription = {
+	sectionTitle: string;
+	sectionDescription: string;
+	sectionImage: string | null;
+};
+
 /**
  * Converts a country code to the corresponding flag image path
  * @param countryCode ISO 3166-1 alpha-2 country code (e.g., "AU", "GB")
