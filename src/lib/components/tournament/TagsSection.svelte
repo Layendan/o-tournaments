@@ -64,7 +64,7 @@
 	</span>
 	{#if tournament.minRank || tournament.maxRank}
 		<span class="badge badge-soft badge-info h-auto">
-			Rank Range: {(tournament.minRank ?? 0).toLocaleString()} - {(
+			Rank Range: {(tournament.minRank ?? 1).toLocaleString()} - {(
 				tournament.maxRank ?? Infinity
 			).toLocaleString()}
 		</span>

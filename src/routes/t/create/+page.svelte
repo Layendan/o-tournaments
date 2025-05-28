@@ -1,8 +1,6 @@
 <script lang="ts">
 	import type { TournamentDescription } from '$lib';
-	import type { tournaments } from '$lib/server/db/schema';
 	import type { TCountryCode } from 'countries-list';
-	import type { InferSelectModel } from 'drizzle-orm';
 	import type { PageProps } from './$types';
 
 	import { getUserDebounce, ROLE_ORDER, StaffRole } from '$lib';
@@ -10,6 +8,7 @@
 	import CountryRestrictions from '$lib/components/tournament/CountryRestrictions.svelte';
 	import LinkSection from '$lib/components/tournament/LinkSection.svelte';
 	import TagsSection from '$lib/components/tournament/TagsSection.svelte';
+	import { createState, resetCreateState } from '$lib/state.svelte';
 	import { faAward, faCircleXmark, faXmark } from '@fortawesome/free-solid-svg-icons';
 	import { enhance } from '$app/forms';
 	import { getCountryData, getCountryDataList } from 'countries-list';
@@ -18,37 +17,27 @@
 
 	let { form, data }: PageProps = $props();
 
-	let name: string | undefined = $state(undefined);
-	let shortDescription: string | undefined = $state(undefined);
-	let thumbnail: string | undefined = $state(undefined);
-	let isBadged: boolean = $state(false);
+	// Initialize staff list with current user if not already set
+	if (createState.staffList.length === 0 && data.session?.profile?.id) {
+		createState.staffList = [
+			{
+				userId: data.session.profile.id,
+				role: StaffRole.HOST,
+				key: crypto.randomUUID()
+			}
+		];
+	}
 
-	let registrationDeadline: string | undefined = $state(undefined);
+	// Derived values
 	let registrationDeadlineDate: Date = $derived(
-		registrationDeadline ? new Date(registrationDeadline + 'Z') : new Date()
+		createState.registrationDeadline ? new Date(createState.registrationDeadline + 'Z') : new Date()
 	);
-	let startDate: string | undefined = $state(undefined);
-	let startDateDate: Date = $derived(startDate ? new Date(startDate + 'Z') : new Date());
-	let endDate: string | undefined = $state(undefined);
-	let endDateDate: Date = $derived(endDate ? new Date(endDate + 'Z') : new Date());
-
-	let minRank: number | null = $state(null);
-	let maxRank: number | null = $state(null);
-	let format: string = $state('1');
-	let teamSize: number = $state(1);
-	let teamsCount: number | null = $state(null);
-
-	let bracketType: InferSelectModel<typeof tournaments>['bracketType'] =
-		$state('single elimination');
-
-	let countryRestrictions: TCountryCode[] = $state([]);
-	let countryRestrictionsInput: string | undefined = $state(undefined);
-
-	let discordLink: string | undefined = $state(undefined);
-	let sheetLink: string | undefined = $state(undefined);
-	let forumLink: string | undefined = $state(undefined);
-	let twitchLink: string | undefined = $state(undefined);
-	let youtubeLink: string | undefined = $state(undefined);
+	let startDateDate: Date = $derived(
+		createState.startDate ? new Date(createState.startDate + 'Z') : new Date()
+	);
+	let endDateDate: Date = $derived(
+		createState.endDate ? new Date(createState.endDate + 'Z') : new Date()
+	);
 
 	let descriptionTitle: string | undefined = $state(undefined);
 	let descriptionContent: string | undefined = $state(undefined);
@@ -57,25 +46,16 @@
 
 	let osuStaffId: string | undefined = $state(undefined);
 	let osuStaffRole: StaffRole = $state(StaffRole.HOST);
-	let staffList: { userId: number; role: StaffRole; key: string }[] = $state(
-		data.session?.profile?.id
-			? [
-					{
-						userId: data.session.profile.id,
-						role: StaffRole.HOST,
-						key: crypto.randomUUID()
-					}
-				]
-			: []
-	);
+	let countryRestrictionsInput: string | undefined = $state(undefined);
+
 	let isValidStaff: boolean = $derived(
 		!!osuStaffId &&
-			!staffList.some(
+			!createState.staffList.some(
 				({ userId, role }) => userId.toString() == osuStaffId && role === osuStaffRole
 			)
 	);
 
-	let submitButton: HTMLButtonElement | null = null;
+	let submitButton: HTMLButtonElement | undefined;
 
 	function isCountryCodeValid(code: string): boolean {
 		return !!getCountryData(code as TCountryCode).name;
@@ -85,9 +65,9 @@
 		if (countryRestrictionsInput && countryRestrictionsInput.length === 2) {
 			if (
 				isCountryCodeValid(countryRestrictionsInput) &&
-				!countryRestrictions.includes(countryRestrictionsInput as TCountryCode)
+				!createState.countryRestrictions.includes(countryRestrictionsInput as TCountryCode)
 			) {
-				countryRestrictions = [...countryRestrictions, countryRestrictionsInput as TCountryCode];
+				createState.countryRestrictions.push(countryRestrictionsInput as TCountryCode);
 			}
 			countryRestrictionsInput = '';
 		}
@@ -95,8 +75,8 @@
 
 	function addStaff() {
 		if (osuStaffId && !isNaN(parseInt(osuStaffId)) && isValidStaff) {
-			staffList = [
-				...staffList,
+			createState.staffList = [
+				...createState.staffList,
 				{
 					userId: parseInt(osuStaffId),
 					role: osuStaffRole,
@@ -140,7 +120,12 @@
 	id="createTournament"
 	use:enhance={() => {
 		submitButton?.setAttribute('disabled', 'true');
-		return async ({ update }) => {
+
+		return async ({ result, update }) => {
+			if (result.type === 'redirect' || result.type === 'success') {
+				resetCreateState();
+			}
+
 			await update();
 			submitButton?.removeAttribute('disabled');
 		};
@@ -163,7 +148,7 @@
 				maxlength="100"
 				placeholder="Tournament Name"
 				required
-				bind:value={name} />
+				bind:value={createState.name} />
 
 			<label class="fieldset-label" for="shortDescription">
 				Short Description <p class="text-error">*</p>
@@ -176,7 +161,7 @@
 				maxlength="256"
 				required
 				placeholder="Short Description"
-				bind:value={shortDescription}></textarea>
+				bind:value={createState.shortDescription}></textarea>
 
 			<label class="fieldset-label" for="thumbnail">
 				Thumbnail URL <p class="text-error">*</p>
@@ -190,7 +175,7 @@
 				required
 				placeholder="Thumbnail URL"
 				autocomplete="off"
-				bind:value={thumbnail} />
+				bind:value={createState.thumbnail} />
 
 			<label class="label fieldset-label mt-2 cursor-pointer" for="isBadged">
 				<input
@@ -198,7 +183,7 @@
 					id="isBadged"
 					name="isBadged"
 					class="checkbox checkbox-accent"
-					bind:checked={isBadged} />
+					bind:checked={createState.isBadged} />
 				<span class="label-text text-end">
 					<span class="badge badge-accent badge-soft">
 						<Fa icon={faAward} /> Badged
@@ -219,7 +204,7 @@
 				name="registrationDeadline"
 				class="input validator"
 				required
-				bind:value={registrationDeadline} />
+				bind:value={createState.registrationDeadline} />
 
 			<label class="fieldset-label" for="startDate">
 				Start Date <i>(UTC)</i>
@@ -231,11 +216,14 @@
 				name="startDate"
 				class="input validator"
 				required
-				bind:value={startDate}
-				min={registrationDeadline
-					? new Date(registrationDeadline + 'Z')
+				bind:value={createState.startDate}
+				min={createState.registrationDeadline
+					? new Date(createState.registrationDeadline + 'Z')
 							.toISOString()
-							.slice(0, new Date(registrationDeadline + 'Z').toISOString().lastIndexOf(':'))
+							.slice(
+								0,
+								new Date(createState.registrationDeadline + 'Z').toISOString().lastIndexOf(':')
+							)
 					: undefined} />
 
 			<label class="fieldset-label" for="endDate">
@@ -248,13 +236,15 @@
 				name="endDate"
 				class="input validator"
 				required
-				bind:value={endDate}
-				min={startDate || registrationDeadline
-					? new Date((startDate ?? registrationDeadline!) + 'Z')
+				bind:value={createState.endDate}
+				min={createState.startDate || createState.registrationDeadline
+					? new Date((createState.startDate ?? createState.registrationDeadline!) + 'Z')
 							.toISOString()
 							.slice(
 								0,
-								new Date((startDate ?? registrationDeadline!) + 'Z').toISOString().lastIndexOf(':')
+								new Date((createState.startDate ?? createState.registrationDeadline!) + 'Z')
+									.toISOString()
+									.lastIndexOf(':')
 							)
 					: undefined} />
 		</fieldset>
@@ -264,7 +254,13 @@
 			<legend class="fieldset-legend text-2xl">Tournament Rules</legend>
 
 			<label class="fieldset-label" for="minRank">Minimum Rank</label>
-			<input type="number" id="minRank" name="minRank" class="input" min="0" bind:value={minRank} />
+			<input
+				type="number"
+				id="minRank"
+				name="minRank"
+				class="input"
+				min="0"
+				bind:value={createState.minRank} />
 
 			<label class="fieldset-label" for="maxRank">Maximum Rank</label>
 			<input
@@ -272,8 +268,8 @@
 				id="maxRank"
 				name="maxRank"
 				class="input"
-				min={+(minRank ?? 0) + 1}
-				bind:value={maxRank} />
+				min={+(createState.minRank ?? 0) + 1}
+				bind:value={createState.maxRank} />
 
 			<label class="fieldset-label" for="graceRank">
 				Rank Grace Range <p class="text-error">*</p>
@@ -292,7 +288,7 @@
 			<label class="fieldset-label" for="format">
 				Format <p class="text-error">*</p>
 			</label>
-			<select id="format" name="format" class="select" required bind:value={format}>
+			<select id="format" name="format" class="select" required bind:value={createState.format}>
 				<option value="1">1v1</option>
 				<option value="2">2v2</option>
 				<option value="3">3v3</option>
@@ -309,8 +305,8 @@
 				id="teamSize"
 				name="teamSize"
 				class="input"
-				min={format}
-				bind:value={teamSize}
+				min={createState.format}
+				bind:value={createState.teamSize}
 				required />
 
 			<label class="fieldset-label" for="teamsCount"> Max Team Amount </label>
@@ -320,12 +316,17 @@
 				name="teamsCount"
 				class="input"
 				min="1"
-				bind:value={teamsCount} />
+				bind:value={createState.teamsCount} />
 
 			<label class="fieldset-label" for="bracketType">
 				Bracket <p class="text-error">*</p>
 			</label>
-			<select id="bracketType" name="bracketType" class="select" required bind:value={bracketType}>
+			<select
+				id="bracketType"
+				name="bracketType"
+				class="select"
+				required
+				bind:value={createState.bracketType}>
 				<option value="single elimination">Single Elimination</option>
 				<option value="double elimination">Double Elimination</option>
 				<option value="swiss">Swiss</option>
@@ -362,9 +363,9 @@
 			</div>
 
 			<!-- Country Restrictions Preview -->
-			{#if countryRestrictions && countryRestrictions.length > 0}
+			{#if createState.countryRestrictions && createState.countryRestrictions.length > 0}
 				<div class="my-2 flex w-[clamp(3rem,20rem,100%)] flex-wrap gap-2">
-					{#each countryRestrictions as country (country)}
+					{#each createState.countryRestrictions as country (country)}
 						<span class="badge badge-primary badge-outline uppercase">
 							<CountryFlag countryCode={country} className="h-3" />
 							{country}
@@ -372,7 +373,9 @@
 								type="button"
 								class="link"
 								onclick={() =>
-									(countryRestrictions = countryRestrictions.filter((c) => c !== country))}>
+									(createState.countryRestrictions = createState.countryRestrictions.filter(
+										(c) => c !== country
+									))}>
 								<Fa icon={faXmark} class="size-4" />
 							</button>
 						</span>
@@ -381,11 +384,14 @@
 				<button
 					class="btn btn-error btn-outline btn-sm w-fit"
 					type="button"
-					onclick={() => (countryRestrictions = [])}>
+					onclick={() => (createState.countryRestrictions = [])}>
 					Clear All
 				</button>
 			{/if}
-			<input type="hidden" name="countryRestriction" value={JSON.stringify(countryRestrictions)} />
+			<input
+				type="hidden"
+				name="countryRestriction"
+				value={JSON.stringify(createState.countryRestrictions)} />
 		</fieldset>
 
 		<!-- External Links -->
@@ -400,7 +406,7 @@
 				class="input validator"
 				maxlength="256"
 				placeholder="https://discord.gg/"
-				bind:value={discordLink} />
+				bind:value={createState.discordLink} />
 
 			<label class="fieldset-label" for="sheetLink">Sheet Link</label>
 			<input
@@ -410,7 +416,7 @@
 				class="input validator"
 				maxlength="256"
 				placeholder="https://docs.google.com/"
-				bind:value={sheetLink} />
+				bind:value={createState.sheetLink} />
 
 			<label class="fieldset-label" for="forumLink">Osu Forum Link</label>
 			<input
@@ -420,7 +426,7 @@
 				class="input validator"
 				maxlength="256"
 				placeholder="https://osu.ppy.sh/"
-				bind:value={forumLink} />
+				bind:value={createState.forumLink} />
 
 			<label class="fieldset-label" for="twitchLink">Twitch Channel Link</label>
 			<input
@@ -430,7 +436,7 @@
 				class="input validator"
 				maxlength="256"
 				placeholder="https://twitch.tv/"
-				bind:value={twitchLink} />
+				bind:value={createState.twitchLink} />
 
 			<label class="fieldset-label" for="youtubeLink">YouTube Channel Link</label>
 			<input
@@ -440,7 +446,7 @@
 				class="input validator"
 				maxlength="256"
 				placeholder="https://youtube.com/"
-				bind:value={youtubeLink} />
+				bind:value={createState.youtubeLink} />
 		</fieldset>
 	</div>
 
@@ -593,7 +599,7 @@
 
 		<!-- Staff Preview -->
 		<ul class="list">
-			{#each staffList as { userId, role, key }, i (key)}
+			{#each createState.staffList as { userId, role, key }, i (key)}
 				{#await getUserDebounce(userId)}
 					<li class="list-row" in:fade|global={{ duration: 200 }}>
 						<button class="btn btn-error btn-outline btn-square btn-sm my-auto" disabled>
@@ -616,7 +622,7 @@
 							type="button"
 							class="btn btn-error btn-outline btn-square btn-sm my-auto"
 							onclick={() => {
-								staffList = staffList.filter((s) => s.key !== key);
+								createState.staffList = createState.staffList.filter((s) => s.key !== key);
 							}}
 							disabled={i === 0}>
 							<Fa icon={faXmark} class="size-4" />
@@ -647,13 +653,15 @@
 							</h2>
 							<select
 								class="select select-sm capitalize"
-								bind:value={staffList[i].role}
+								bind:value={createState.staffList[i].role}
 								disabled={i === 0}>
 								{#each Object.values(StaffRole) as role (role)}
 									<option
 										class="capitalize"
 										value={role}
-										disabled={staffList.some((s) => s.role === role && s.userId === userId)}>
+										disabled={createState.staffList.some(
+											(s) => s.role === role && s.userId === userId
+										)}>
 										{role.replaceAll('_', ' ')}
 									</option>
 								{/each}
@@ -665,9 +673,9 @@
 						<button
 							type="button"
 							class="btn btn-error btn-outline btn-square btn-sm my-auto"
-							disabled={staffList.length === 1}
+							disabled={createState.staffList.length === 1}
 							onclick={() => {
-								staffList = staffList.filter((s) => s.key !== key);
+								createState.staffList = createState.staffList.filter((s) => s.key !== key);
 							}}>
 							<Fa icon={faXmark} class="size-4" />
 						</button>
@@ -682,7 +690,7 @@
 		<input
 			type="hidden"
 			name="staffList"
-			value={JSON.stringify(staffList.map(({ userId, role }) => ({ userId, role })))} />
+			value={JSON.stringify(createState.staffList.map(({ userId, role }) => ({ userId, role })))} />
 	</fieldset>
 </form>
 
@@ -694,14 +702,14 @@
 	<legend class="fieldset-legend text-lg md:text-2xl">Preview</legend>
 
 	<img
-		src={thumbnail}
-		alt={name ?? 'Tournament Thumbnail'}
+		src={createState.thumbnail}
+		alt={createState.name ?? 'Tournament Thumbnail'}
 		class="skeleton min-h-40 w-full rounded-lg object-cover object-center text-[0rem]" />
 
 	<h1
 		class="bg-base-300 flex items-center justify-center rounded-lg p-3 text-3xl font-bold md:text-5xl">
-		{name ?? 'Tournament Name'}
-		{#if isBadged}
+		{createState.name ?? 'Tournament Name'}
+		{#if createState.isBadged}
 			<!-- mt-1 to make it look better with capitalized text -->
 			<span class="badge badge-soft badge-accent mt-1 ml-2 font-semibold">
 				<Fa icon={faAward} /> Badged
@@ -711,32 +719,32 @@
 
 	<TagsSection
 		tournament={{
-			bracketType,
-			format: parseInt(format),
-			teamSize,
-			teamsCount,
+			bracketType: createState.bracketType,
+			format: parseInt(createState.format),
+			teamSize: createState.teamSize,
+			teamsCount: createState.teamsCount,
 			registrationDeadline: registrationDeadlineDate,
 			startDate: startDateDate,
 			endDate: endDateDate,
-			minRank,
-			maxRank
+			minRank: createState.minRank,
+			maxRank: createState.maxRank
 		}} />
 
 	<CountryRestrictions
 		tournament={{
-			countryRestriction: countryRestrictions as TCountryCode[]
+			countryRestriction: createState.countryRestrictions as TCountryCode[]
 		}} />
 
 	<LinkSection
 		tournament={{
-			discordLink: discordLink ?? null,
-			sheetLink: sheetLink ?? null,
-			forumLink: forumLink ?? null,
-			twitchLink: twitchLink ?? null,
-			youtubeLink: youtubeLink ?? null
+			discordLink: createState.discordLink ?? null,
+			sheetLink: createState.sheetLink ?? null,
+			forumLink: createState.forumLink ?? null,
+			twitchLink: createState.twitchLink ?? null,
+			youtubeLink: createState.youtubeLink ?? null
 		}} />
 
-	<p>{shortDescription}</p>
+	<p>{createState.shortDescription}</p>
 </fieldset>
 
 {#if form?.message}
@@ -746,10 +754,13 @@
 	</div>
 {/if}
 
-<button
-	type="submit"
-	form="createTournament"
-	class="btn btn-primary mt-4 w-full"
-	bind:this={submitButton}>
-	Create Tournament
-</button>
+<span class="mt-4 grid grid-cols-2 gap-4">
+	<button class="btn btn-warning w-full" onclick={() => history.back()}> Cancel </button>
+	<button
+		type="submit"
+		form="createTournament"
+		class="btn btn-primary w-full"
+		bind:this={submitButton}>
+		Create Tournament
+	</button>
+</span>

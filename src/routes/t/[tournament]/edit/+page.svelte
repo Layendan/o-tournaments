@@ -78,7 +78,7 @@
 			)
 	);
 
-	let submitButton: HTMLButtonElement | null = null;
+	let submitButton: HTMLButtonElement | undefined;
 
 	function isCountryCodeValid(code: string): boolean {
 		return !!getCountryData(code as TCountryCode).name;
@@ -90,7 +90,7 @@
 				isCountryCodeValid(countryRestrictionsInput) &&
 				!countryRestrictions.includes(countryRestrictionsInput as TCountryCode)
 			) {
-				countryRestrictions = [...countryRestrictions, countryRestrictionsInput as TCountryCode];
+				countryRestrictions.push(countryRestrictionsInput as TCountryCode);
 			}
 			countryRestrictionsInput = '';
 		}
@@ -131,6 +131,12 @@
 	<meta property="og:image:height" content="1200" />
 	<meta property="og:image:secure_url" content="https://ot.layendan.dev/logo.png" />
 </svelte:head>
+
+<svelte:window
+	onbeforeunload={(event) => {
+		event.preventDefault();
+		event.returnValue = '';
+	}} />
 
 <h1 class="mt-4 mb-2 text-5xl font-bold">Edit {data.tournament.name}</h1>
 <p class="opacity-60"><i>Change the information of {data.tournament.name}</i></p>
@@ -636,7 +642,7 @@
 {/if}
 
 <span class="mt-4 grid grid-cols-2 gap-4">
-	<a href="/t/{data.tournament.id}" class="btn btn-warning w-full"> Cancel </a>
+	<button class="btn btn-warning w-full" onclick={() => history.back()}> Cancel </button>
 	<button
 		type="submit"
 		form="editTournament"
