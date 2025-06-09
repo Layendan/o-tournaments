@@ -23,7 +23,7 @@
 		"@auth/core": "^0.39.1",
 		"@auth/sveltekit": "^1.9.2",
 		"@eslint/compat": "^1.2.9",
-		"@eslint/js": "^9.27.0",
+		"@eslint/js": "^9.28.0",
 		"@ianvs/prettier-plugin-sort-imports": "^4.4.1",
 		"@playwright/test": "^1.52.0",
 		"@sveltejs/adapter-node": "^5.2.11",
