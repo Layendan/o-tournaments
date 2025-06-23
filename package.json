@@ -20,7 +20,7 @@
 		"db:studio": "drizzle-kit studio"
 	},
 	"devDependencies": {
-		"@auth/core": "^0.39.1",
+		"@auth/core": "^0.40.0",
 		"@auth/sveltekit": "^1.9.2",
 		"@eslint/compat": "^1.2.9",
 		"@eslint/js": "^9.27.0",
