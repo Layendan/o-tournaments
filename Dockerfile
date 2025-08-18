@@ -1,5 +1,5 @@
 # Build
-FROM node:24.4.1-alpine3.21 AS build
+FROM node:24.6.0-alpine3.21 AS build
 WORKDIR /app
 RUN corepack enable
 COPY package.json pnpm-lock.yaml ./
@@ -8,7 +8,7 @@ COPY . .
 RUN pnpm build
 
 # Production Dependencies
-FROM node:24.4.1-alpine3.21 AS dependencies
+FROM node:24.6.0-alpine3.21 AS dependencies
 WORKDIR /app
 COPY ./package.json ./
 COPY ./pnpm-lock.yaml ./
@@ -16,7 +16,7 @@ RUN corepack enable
 RUN pnpm i --production --frozen-lockfile
 
 # Runtime
-FROM node:24.4.1-alpine3.21 AS runtime
+FROM node:24.6.0-alpine3.21 AS runtime
 USER node:node
 WORKDIR /app
 COPY --from=dependencies --chown=node:node /app/node_modules ./node_modules
