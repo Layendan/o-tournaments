@@ -27,7 +27,7 @@
 		"@ianvs/prettier-plugin-sort-imports": "^4.4.1",
 		"@playwright/test": "^1.52.0",
 		"@sveltejs/adapter-node": "^5.2.11",
-		"@sveltejs/kit": "^2.20.8",
+		"@sveltejs/kit": "^2.53.3",
 		"@sveltejs/vite-plugin-svelte": "^5.0.0",
 		"@tailwindcss/vite": "^4.1.6",
 		"@types/node": "^22.15.17",
